@@ -1,4 +1,5 @@
 import { canonicalizePlaces, directoryReturnUrl, facetCounts, filterPlaces, paginatePlaces, placePurpose, relaxationSuggestions, resolveCanonicalPlace, safeDirectoryReturnUrl, searchSuggestions, sourceStatusLabel, visitStatusLabel } from './catalog.mjs';
+import { GROUPS, groupResults } from './unified-search.mjs';
 import { arrivalReadiness, navigationDecision } from './maps.mjs';
 import { buildingForPlace, buildingGroup } from './building-relations.mjs';
 import { adaptAlameinPlaces } from './alamein-search.mjs';
@@ -295,6 +296,24 @@ function renderDirectory(places, { resetPage = false } = {}) {
   if (resetPage) currentPage = 1;
   const filters = { q: $('q').value, city: $('city')?.value || '', kind: $('kind').value, zone: $('zone').value, purpose: $('purpose')?.value || '', sort: $('sort').value, view: document.body.dataset.view || 'grid' };
   const results = filterPlaces(places, filters);
+  const groups=$('cg-search-groups');
+  if(groups){
+    groups.replaceChildren();
+    const scoped=filterPlaces(places,{...filters,kind:''});
+    for(const g of groupResults(scoped)){
+      const spec=GROUPS.find(x=>x[0]===g.id);
+      const holder=element('div','cg-result-group');
+      holder.append(element('strong','',g.label+' · '+g.count));
+      for(const kind of (spec?.[2]||[])){
+        const count=scoped.filter(p=>p.kind===kind).length;if(!count)continue;
+        const button=element('button','',labelKind(kind)+' '+count);button.type='button';
+        button.setAttribute('aria-pressed',String(filters.kind===kind));
+        button.addEventListener('click',()=>{$('kind').value=kind;renderDirectory(places,{resetPage:true});});
+        holder.append(button);
+      }
+      groups.append(holder);
+    }
+  }
   const pageData = paginatePlaces(results, currentPage, PAGE_SIZE);
   currentPage = pageData.page;
   setText('count', String(results.length), '0');

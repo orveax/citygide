@@ -143,6 +143,8 @@ function relevanceScore(place, query) {
   if ([nameAr, nameEn, ...aliases].includes(query)) match = 1000;
   else if ([nameAr, nameEn, ...aliases].some(value => value.startsWith(query))) match = 750;
   else if ([nameAr, nameEn, ...aliases].some(value => value.includes(query))) match = 500;
+  else if (normalize(place.building_code) === query) match = 650;
+  else if (normalize(place.building_code).includes(query)) match = 350;
   else if (normalize(place.service_type).includes(query)) match = 200;
   else if (normalize(place.address).includes(query)) match = 100;
   // A strong name match outranks a weak address match even when the latter

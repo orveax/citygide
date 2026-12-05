@@ -26,7 +26,7 @@ execFileSync(process.execPath, ['--test', '--test-concurrency=1',
   'scripts/service-pathways.test.mjs', 'scripts/building-relations.test.mjs',
   'scripts/measurement.test.mjs', 'scripts/ux-audit.test.mjs',
   'scripts/static-detail-routes.test.mjs', 'scripts/seo-release.test.mjs',
-  'scripts/search-launch.test.mjs', 'scripts/ui-components.test.mjs', 'scripts/experience-adapters.test.mjs', 'scripts/responsive-experiences.test.mjs', 'scripts/publication-boundary.test.mjs', 'scripts/shared-shell.test.mjs'
+  'scripts/search-launch.test.mjs', 'scripts/ui-components.test.mjs', 'scripts/experience-adapters.test.mjs', 'scripts/responsive-experiences.test.mjs', 'scripts/publication-boundary.test.mjs', 'scripts/shared-shell.test.mjs', 'scripts/unified-search.test.mjs'
 ], { cwd: root, stdio: 'inherit' });
 const dataset = JSON.parse(readFileSync(join(root, 'data/published.json'), 'utf8'));
 const sourceExploration = JSON.parse(readFileSync(join(root, 'data/exploration.json'), 'utf8'));
@@ -143,6 +143,7 @@ for (const filename of ['index.html','place.html','explore-place.html','director
 // Shared shell must precede static detail generation so all entity pages inherit it.
 cpSync(join(root,'styles/shell.css'),join(dist,'styles/shell.css'));
 cpSync(join(root,'scripts/shell-interactions.mjs'),join(dist,'scripts/shell-interactions.mjs'));
+for(const name of ['unified-search.mjs','global-search.mjs'])cpSync(join(root,'scripts',name),join(dist,'scripts',name));
 for(const page of ['index.html','directory.html','explore.html','approved.html','place.html','explore-place.html','alamein.html','services.html','buildings.html','districts.html','about.html','contact.html','terms.html','privacy.html','404.html']){
  const file=join(dist,page);writeFileSync(file,applySharedShell(readFileSync(file,'utf8'),page));
 }
