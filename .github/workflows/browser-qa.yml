@@ -32,6 +32,9 @@ jobs:
       - name: Enforce mobile lab performance budgets
         if: always() && steps.server.outcome == 'success'
         run: node scripts/performance-budget.mjs qa-results/lighthouse.json
+      - name: Full-page visual acceptance
+        if: always() && steps.server.outcome == 'success'
+        run: node scripts/visual-acceptance.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
