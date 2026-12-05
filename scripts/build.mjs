@@ -130,6 +130,13 @@ const searchPlan=createSearchPlan(searchConfig,seoReport);
 const searchReport=applySearchPlan(dist,searchPlan);
 console.log('CG-PUBLISH-05 canonical/indexing gate:',searchReport.status, 'approved:',searchReport.approved_count);
 
+// Render the safety notice in the initial HTML, not after catalogue requests.
+for (const name of ['index.html','directory.html','explore.html','explore-place.html']) {
+  const file=join(dist,name);const html=readFileSync(file,'utf8');
+  if(html.includes('data-catalog="exploration"')&&!html.includes('class="exploration-banner"')) {
+    writeFileSync(file,html.replace(/<main\b[^>]*>/, match=>match+"<aside class=\"exploration-banner\" role=\"note\"><div class=\"container exploration-banner__inner\"><strong>تجربة الدليل الموسّع</strong><p>النتائج تشمل سجلات منشورة وسجلات بحثية غير معتمدة. تحقّق من حالة كل جهة ومصدرها، ولا تتحرك إلى مقر غير مؤكد.</p><a href=\"approved.html\">عرض الجهات المعتمدة فقط ←</a></div></aside>"));
+  }
+}
 const publicationAudit = auditPublication(dist,exploration,alameinRecords);
 if(publicationAudit.errors.length){console.error('CG-PUBLISH-02 acceptance gate failed:\\n'+publicationAudit.errors.join('\\n'));process.exit(1);}
 console.log('CG-PUBLISH-02 route and privacy gate passed:',publicationAudit.capital,'capital details,',publicationAudit.alamein,'Alamein details.');
