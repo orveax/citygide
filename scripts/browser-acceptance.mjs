@@ -15,6 +15,9 @@ try {
   await page.waitForSelector('.place-card');
   const card=page.locator('.place-card').filter({has:page.locator('a[href*="ALM-001"]')});
   assert.equal(await card.count(),1);
+  assert.ok(await card.getAttribute('data-entity-type'));
+  assert.equal(await card.locator('.source-status').count(),1);
+  assert.equal(await card.locator('.visit-status').count(),1);
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
   assert.equal(overflow,false,'horizontal overflow at '+viewport.width);
   assert.equal(await page.locator('.cg-global-search').count(),1);

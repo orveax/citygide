@@ -47,3 +47,14 @@ export function createExperienceModel({capital,published,alamein=[],details={},s
  const released=releasedInstitutionalServices(services).filter(s=>safeExternalUrl(s.source_url));
  return {records,cityProfiles,relationships,sectorProfiles:[],releasedServiceIds:released.map(s=>s.id),coverage:{records:records.length,byType:Object.fromEntries(Object.keys(types).map(k=>types[k]).filter((k,i,a)=>a.indexOf(k)===i).map(k=>[k,records.filter(p=>p.type===k).length])),relationships:relationships.length,sectorProfiles:0,releasedServices:released.length}};
 }
+
+// CG-UX-16: registered public place projection for live directory cards.
+// Legacy-only Alamein and education remain visible as places, not reconciled organizations.
+export function projectDirectoryPlace(p,registry,mode='exploration'){
+ if(!['exploration','production'].includes(mode)||!p||!known.has(p.verification)||!str(p.name_ar))return null;
+ const route=registeredPath(registry,p.id,mode);
+ if(!route||route!==path(p)||(mode==='production'&&p.verification!=='Published'))return null;
+ const city=p.city||'new-capital';if(!Object.hasOwn(cities,city))return null;
+ const type=Object.hasOwn(types,p.kind)?types[p.kind]:['School','University'].includes(p.kind)?'education':'other';
+ return {public:true,id:p.id,type,name:p.name_ar,path:route,facts:{city:cities[city],buildingCode:str(p.building_code),locationRole:str(p.role),authorityType:str(p.kind)},status:status(p,{},p.verification==='Published'),legacyOnly:city==='new-alamein'&&!canonicalAlameinId(p.id)};
+}

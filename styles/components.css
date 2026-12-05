@@ -66,3 +66,20 @@
 }
 @media(max-width:767px){.cg-experience .cg-profile,.cg-experience .cg-entity{padding:16px}.cg-experience .cg-facts{grid-template-columns:minmax(0,1fr)}.cg-experience .cg-action{justify-self:stretch}}
 @media(prefers-reduced-motion:reduce){.cg-experience *,.cg-filter-disclosure *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* CG-UX-16: live typed cards, preserving existing place-card interactions. */
+.catalog-grid .cg-directory-card{border-radius:16px;min-width:0;overflow-wrap:anywhere;border-block-start:3px solid var(--line)}
+.catalog-grid .cg-directory-card--corporate{border-block-start-color:var(--accent)}
+.catalog-grid .cg-directory-card--government,.catalog-grid .cg-directory-card--finance{border-block-start-color:var(--navy)}
+.catalog-grid .cg-directory-card--building,.catalog-grid .cg-directory-card--district{border-block-start-color:#667080}
+.catalog-grid .cg-directory-card--service{border-block-start-color:var(--accent-action)}
+.catalog-grid .cg-directory-card .place-card__image{min-height:76px;height:auto;padding:12px;background:var(--canvas)}
+.catalog-grid .cg-directory-card--government .place-card__image,.catalog-grid .cg-directory-card--finance .place-card__image{background:#e9eef4}
+.catalog-grid .cg-directory-card--corporate .place-card__image,.catalog-grid .cg-directory-card--service .place-card__image{background:#fff0ea}
+.catalog-grid .cg-directory-card .place-card__glyph{font-size:28px}
+.catalog-grid .cg-directory-card .place-card__body{gap:10px;padding:20px}
+.cg-directory-facts .cg-facts{grid-template-columns:1fr}.cg-directory-facts dd{font-size:14px}
+.catalog-grid .cg-directory-card .place-card__action{min-height:44px}
+.catalog-grid.is-list .cg-directory-card,.catalog-grid.is-sparse .cg-directory-card{display:grid;grid-template-columns:minmax(96px,1fr) minmax(0,4fr)}
+.catalog-grid.is-list .cg-directory-card .place-card__image,.catalog-grid.is-sparse .cg-directory-card .place-card__image{min-height:100%;height:auto}
+@media(max-width:767px){.catalog-grid.is-list .cg-directory-card,.catalog-grid.is-sparse .cg-directory-card{grid-template-columns:1fr}.catalog-grid .cg-directory-card .place-card__body{padding:16px}.catalog-grid .cg-directory-card .place-card__image{min-height:64px}.catalog-grid.is-list .cg-directory-card .place-card__image,.catalog-grid.is-sparse .cg-directory-card .place-card__image{min-height:64px}}

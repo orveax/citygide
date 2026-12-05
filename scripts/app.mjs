@@ -1,4 +1,6 @@
 import { canonicalizePlaces, directoryReturnUrl, facetCounts, filterPlaces, paginatePlaces, placePurpose, relaxationSuggestions, resolveCanonicalPlace, safeDirectoryReturnUrl, searchSuggestions, sourceStatusLabel, visitStatusLabel } from './catalog.mjs';
+import { projectDirectoryPlace } from './experience-adapters.mjs';
+import { directoryCardFacts } from './ui-components.mjs';
 import { GROUPS, groupResults } from './unified-search.mjs';
 import { arrivalReadiness, navigationDecision } from './maps.mjs';
 import { buildingForPlace, buildingGroup } from './building-relations.mjs';
@@ -12,6 +14,7 @@ const home = document.body.dataset.home === 'true';
 const detailHref = exploration ? 'places/' : 'place.html?slug=';
 const PAGE_SIZE = 12;
 let currentPage = 1;
+let directoryProjections = new Map();
 
 const ZONES = { 'Government District': 'الحي الحكومي', 'Financial District': 'حي المال والأعمال', Other: 'المنطقة قيد التحقق', CBD:'منطقة الأعمال المركزية', MU23:'MU23', Downtown:'الداون تاون', 'Knowledge City':'مدينة المعرفة','Diplomatic District':'الحي الدبلوماسي', ...Object.fromEntries(Array.from({length:8},(_,i)=>['R'+(i+1),'الحي السكني R'+(i+1)])) };
 const KINDS = { Government: 'وزارة', Authority: 'هيئة أو جهة', Bank: 'بنك', Company: 'شركة', Building: 'مبنى', District: 'حي', Service:'خدمة', 'Business Centre':'مركز أعمال', School:'مدرسة', University:'جامعة' };
@@ -109,7 +112,9 @@ function placeCard(place) {
   // One place identity, two independent trust statements, one primary visitor CTA.
   // Decorative glyphs are not building photographs or verified entrance imagery.
   const kindClass = KINDS[place.kind] ? place.kind.toLowerCase() : 'other';
+  const projection = directoryProjections.get(place.id);
   const card = element('article', 'place-card place-card--' + kindClass);
+  if(projection){card.classList.add('cg-directory-card','cg-directory-card--'+projection.type);card.dataset.entityType=projection.type;}
   const cardHref = place.city === 'new-alamein' ? 'alamein/'+encodeURIComponent(place.id)+'.html?return='+encodeURIComponent(currentDirectoryReturnUrl()) : exploration
     ? detailHref + encodeURIComponent(place.slug) + '.html?return=' + encodeURIComponent(currentDirectoryReturnUrl())
     : detailHref + encodeURIComponent(place.slug) + '&return=' + encodeURIComponent(currentDirectoryReturnUrl());
@@ -151,7 +156,9 @@ function placeCard(place) {
 
   body.append(location, title);
   if (place.name_en) { const english=element('p','place-card__english',place.name_en); english.lang='en'; english.dir='ltr'; body.append(english); }
-  body.append(address, status);
+  body.append(address);
+  if(projection){const facts=directoryCardFacts(projection);if(facts){const holder=element('div','cg-directory-facts');holder.innerHTML=facts;body.append(holder);}}
+  body.append(status);
   if (exploration && place.verification === 'Research')
     body.append(element('p', 'place-card__verification-note', 'سجل بحثي غير معتمد؛ لا تعتمد على العنوان للزيارة.'));
   body.append(footer);
@@ -165,6 +172,7 @@ function renderActiveFilters(places, filters) {
   holder.replaceChildren();
   const active = [
     ['q', filters.q.trim() ? `بحث: ${filters.q.trim()}` : ''],
+    ['city', exploration&&filters.city ? (filters.city==='new-alamein'?'العلمين الجديدة':'العاصمة الإدارية الجديدة') : ''],
     ['zone', filters.zone ? labelZone(filters.zone) : ''],
     ['kind', filters.kind ? labelKind(filters.kind) : ''],
     ['purpose', filters.purpose ? PURPOSE_LABELS[filters.purpose] : '']
@@ -179,6 +187,7 @@ function renderActiveFilters(places, filters) {
     button.append(element('span', 'active-filters__remove', '×'));
     button.addEventListener('click', () => {
       $(field).value = '';
+      if(field==='city')$('zone').value='';
       renderDirectory(places, { resetPage: true });
     });
     holder.append(button);
@@ -187,7 +196,7 @@ function renderActiveFilters(places, filters) {
     const reset = element('button', 'active-filters__clear', 'مسح الكل');
     reset.type = 'button';
     reset.addEventListener('click', () => {
-      for (const field of ['q', 'zone', 'kind', 'purpose']) if ($(field)) $(field).value = '';
+      for (const field of ['q', 'zone', 'kind', 'purpose', ...(exploration?['city']:[])]) if ($(field)) $(field).value = '';
       renderDirectory(places, { resetPage: true });
     });
     holder.append(reset);
@@ -621,7 +630,17 @@ try {
     }
   }
   const places = await loadPlaces();
-  if ($('cards')) setupDirectory(exploration ? canonicalizePlaces(places) : places);
+  if ($('cards')) {
+    const response=await fetch('data/canonical-routes.json');if(!response.ok)throw Error('Route registry unavailable');
+    const registry=await response.json();
+    const mode=exploration?'exploration':'production';
+    const eligible=(exploration?canonicalizePlaces(places):places).filter(p=>{
+      const projection=projectDirectoryPlace(p,registry,mode);
+      if(!projection)return false;
+      directoryProjections.set(p.id,projection);return true;
+    });
+    setupDirectory(eligible);
+  }
   if ($('title')) setupDetail(places, await loadPlaceDetails());
 } catch (error) {
   console.error('Catalog unavailable:', error.message);

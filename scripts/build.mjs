@@ -26,7 +26,7 @@ execFileSync(process.execPath, ['--test', '--test-concurrency=1',
   'scripts/service-pathways.test.mjs', 'scripts/building-relations.test.mjs',
   'scripts/measurement.test.mjs', 'scripts/ux-audit.test.mjs',
   'scripts/static-detail-routes.test.mjs', 'scripts/seo-release.test.mjs',
-  'scripts/search-launch.test.mjs', 'scripts/ui-components.test.mjs', 'scripts/experience-adapters.test.mjs', 'scripts/responsive-experiences.test.mjs', 'scripts/publication-boundary.test.mjs', 'scripts/shared-shell.test.mjs', 'scripts/unified-search.test.mjs'
+  'scripts/search-launch.test.mjs', 'scripts/ui-components.test.mjs', 'scripts/experience-adapters.test.mjs', 'scripts/responsive-experiences.test.mjs', 'scripts/publication-boundary.test.mjs', 'scripts/shared-shell.test.mjs', 'scripts/unified-search.test.mjs', 'scripts/directory-integration.test.mjs'
 ], { cwd: root, stdio: 'inherit' });
 const dataset = JSON.parse(readFileSync(join(root, 'data/published.json'), 'utf8'));
 const sourceExploration = JSON.parse(readFileSync(join(root, 'data/exploration.json'), 'utf8'));

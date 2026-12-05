@@ -60,3 +60,10 @@ export function renderEntityDetail(p){
  const spec=policies[p.type];
  return '<article class="cg-profile cg-profile--'+p.type+'"><header class="cg-profile__head"><span class="cg-kicker">'+spec.label+'</span><h2>'+text(p.name)+'</h2>'+(clean(p.summary)?'<p>'+text(p.summary)+'</p>':'')+'</header><div class="cg-profile__states">'+['source','operation','visitor','publication'].map(k=>renderStatus(k,p.status?.[k])).join('')+'</div>'+renderFacts(p.facts,spec.facts)+spec.sections.map(([k,label])=>renderSection(k,label,p.sections?.[k])).join('')+renderEvidence(p.evidence)+'</article>';
 }
+
+// Typed fact fragment shared with the live DOM card; no links or raw markup.
+export function directoryCardFacts(p){
+ if(p?.public!==true)return '';
+ const keys={corporate:['buildingCode'],government:['buildingCode'],finance:['buildingCode'],building:['buildingCode'],service:['buildingCode'],district:[],education:['buildingCode'],other:[]};
+ return Object.hasOwn(keys,p.type)?renderFacts(p.facts,keys[p.type]):'';
+}
