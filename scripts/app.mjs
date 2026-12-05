@@ -148,7 +148,9 @@ function placeCard(place) {
   action.setAttribute('aria-label', `عرض تفاصيل ${place.name_ar} وشروط الزيارة`);
   footer.append(action);
 
-  body.append(location, title, address, status);
+  body.append(location, title);
+  if (place.name_en) { const english=element('p','place-card__english',place.name_en); english.lang='en'; english.dir='ltr'; body.append(english); }
+  body.append(address, status);
   if (exploration && place.verification === 'Research')
     body.append(element('p', 'place-card__verification-note', 'سجل بحثي غير معتمد؛ لا تعتمد على العنوان للزيارة.'));
   body.append(footer);
