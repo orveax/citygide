@@ -57,7 +57,7 @@ export const visitStatusLabel = place => VISIT_LABELS[place?.public_access] || V
 
 const DIRECTORY_CITIES = new Set(['new-capital','new-alamein']);
 const DIRECTORY_ZONES = new Set(['Government District','Financial District','Other','CBD','MU23','Downtown','Knowledge City','Diplomatic District','Arts & Culture City','Sports City','Green River / Central Parks','Academic City X01','Planned X Sectors','Planned P Sectors',...Array.from({length:8},(_,i)=>'R'+(i+1))]);
-const validZone = v => DIRECTORY_ZONES.has(v) || /^ALM — [\p{L}\p{N} /&-]{1,80}$/u.test(v);
+const validZone = v => DIRECTORY_ZONES.has(v) || /^ALM — [\p{L}\p{M}\p{N} /&().,\-]{1,100}$/u.test(v);
 const DIRECTORY_KINDS = new Set(['Government', 'Authority', 'Bank', 'Company', 'Building', 'District','Service','Business Centre','School','University']);
 const DIRECTORY_PURPOSES = new Set(['bank-branch','bank-atm','bank-hq','public-counter','admin-hq','facility']);
 const DIRECTORY_SORTS = new Set(['relevance', 'name', 'recent']);
@@ -97,7 +97,7 @@ export function safeDirectoryReturnUrl(raw, { exploration = false } = {}) {
 }
 
 export function relaxationSuggestions(places, filters = {}) {
-  const descriptions = { q: 'كلمة البحث', zone: 'المنطقة', kind: 'نوع الجهة', purpose: 'صفة المكان' };
+  const descriptions = { q: 'كلمة البحث', city: 'المدينة', zone: 'المنطقة', kind: 'نوع الجهة', purpose: 'صفة المكان' };
   return Object.entries(descriptions)
     .filter(([field]) => String(filters[field] || '').trim())
     .map(([field, label]) => ({ field, label, count: filterPlaces(places, { ...filters, [field]: '' }).length }))
@@ -169,7 +169,7 @@ export function filterPlaces(places, filters = {}) {
     if (filters.kind && place.kind !== filters.kind) return false;
     if (filters.purpose && placePurpose(place) !== filters.purpose) return false;
     const searchText = normalize([
-      place.name_ar, place.name_en, place.address, place.building_code,
+      place.name_ar, place.name_en, place.address, place.building_code, place.zone, place.id, place.canonical_id,
       place.service_type, ...(place.aliases || [])
     ].join(' '));
     return tokens.every(token => searchText.includes(token));
@@ -180,7 +180,7 @@ export function filterPlaces(places, filters = {}) {
       if (score) return score;
     }
     if (filters.sort === 'recent') {
-      const newest = b.last_checked.localeCompare(a.last_checked);
+      const newest = String(b.last_checked||'').localeCompare(String(a.last_checked||''));
       if (newest) return newest;
     }
     return a.name_ar.localeCompare(b.name_ar, 'ar');
