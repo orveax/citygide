@@ -68,7 +68,7 @@ cpSync(join(root, 'scripts/alamein.mjs'), join(dist, 'scripts/alamein.mjs'));
 for (const name of ['alamein-01.json','alamein-02.json','place-details.json','institutional-services.json']) cpSync(join(root, 'data', name), join(dist, 'data', name));
 cpSync(join(root, 'scripts/catalog.mjs'), join(dist, 'scripts/catalog.mjs'));
 cpSync(join(root, 'scripts/maps.mjs'), join(dist, 'scripts/maps.mjs'));
-for (const name of ['identity-crosswalk.mjs','alamein-search.mjs','service-pathways.mjs','services-page.mjs','building-relations.mjs','buildings-page.mjs','city-districts.mjs','measurement.mjs']) cpSync(join(root, 'scripts', name), join(dist, 'scripts', name));
+for (const name of ['search-metadata.mjs','identity-crosswalk.mjs','alamein-search.mjs','service-pathways.mjs','services-page.mjs','building-relations.mjs','buildings-page.mjs','city-districts.mjs','measurement.mjs']) cpSync(join(root, 'scripts', name), join(dist, 'scripts', name));
 for (const name of ['city-skyline.svg', 'financial-architecture.svg', 'civic-architecture.svg', 'city-skyline.webp', 'financial-illustration.webp', 'civic-illustration.webp']) {
   cpSync(join(root, 'assets', name), join(dist, 'assets', name));
 }
