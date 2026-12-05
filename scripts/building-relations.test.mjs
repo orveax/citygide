@@ -11,10 +11,10 @@ const places=canonicalizePlaces(raw.places);
 test('CG-MUX-07 curated relationships map only documented buildings and real places',()=>{
   assert.equal(raw.mode,'exploration');
   assert.equal(approved.mode,'production');
-  assert.equal(BUILDING_RELATIONSHIPS.length,12);
+  assert.equal(BUILDING_RELATIONSHIPS.length,13);
   const groups=curatedBuildings(places);
   assert.equal(groups.length,BUILDING_RELATIONSHIPS.length);
-  assert.equal(groups.reduce((sum,g)=>sum+g.linked.length,0),14);
+  assert.equal(groups.reduce((sum,g)=>sum+g.linked.length,0),15);
   for (const g of groups) {
     assert.equal(g.building.kind,'Building');
     assert.ok(g.building.source_url);
@@ -64,4 +64,11 @@ test('CG-MUX-07 page and build expose safe navigation without directions or fake
   assert.match(build,/'buildings-page.mjs'/);
   assert.match(app,/buildingForPlace\(places, place.id\)/);
   assert.doesNotMatch(script,/directions_url|navigationDecision|walk.in =|verified_entrance/);
+});
+
+test('CG-UX-08.2 Audaz is complex-level source evidence only',()=>{
+  const group=buildingGroup(places,'NC-100');
+  assert.deepEqual(group.linked.map(p=>p.id),['NC-74']);
+  assert.equal(group.linked[0].public_access,'Unknown');
+  assert.equal(group.linked[0].directions_url,'');
 });
