@@ -5,7 +5,7 @@ const routes=[
  ['home','index.html','.place-card'],['directory','directory.html','.place-card'],
  ['approved','approved.html','.place-card'],['explore','explore.html','.place-card'],
  ['place','alamein/ALM-001.html','#visitBadge'],['legacy-alamein','alamein.html','.alamein-entry'],
- ['services','services.html','.service-group'],['buildings','buildings.html','.building-group'],
+ ['services','services.html','.service-group'],['buildings','buildings.html','.building-catalog-card'],
  ['districts','districts.html','.city-district-card'],['about','about.html','main'],
  ['contact','contact.html','main'],['privacy','privacy.html','main'],['terms','terms.html','main'],['404','404.html','main']
 ];
