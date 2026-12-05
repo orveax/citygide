@@ -72,6 +72,8 @@ rmSync(dist, { recursive: true, force: true });
 mkdirSync(join(dist, 'data'), { recursive: true });
 mkdirSync(join(dist, 'scripts'), { recursive: true });
 mkdirSync(join(dist, 'assets'), { recursive: true });
+mkdirSync(join(dist, 'assets', 'brand'), { recursive: true });
+cpSync(join(root, 'assets', 'brand', 'city-guide-v5.2-primary.svg'), join(dist, 'assets', 'brand', 'city-guide-v5.2-primary.svg'));
 mkdirSync(join(dist, 'styles'), { recursive: true });
 cpSync(join(root, 'styles/components.css'), join(dist, 'styles/components.css'));
 cpSync(join(root, 'scripts/ui-components.mjs'), join(dist, 'scripts/ui-components.mjs'));
@@ -136,7 +138,7 @@ writeFileSync(join(dist, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n  
 // Cloudflare Web Analytics: page-level views without cookies or fabricated counters.
 // Applied to all generated HTML routes, including exploratory listings and Alamein.
 // Load brand fonts without blocking first paint. System fallback remains available.
-const fontStylesheet = "https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=optional";
+const fontStylesheet = "https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap";
 const fontLinks = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="'+fontStylesheet.replaceAll('&','&amp;')+'" media="print" onload="this.media=\'all\'"><noscript><link rel="stylesheet" href="'+fontStylesheet.replaceAll('&','&amp;')+'"></noscript>';
 const analyticsSnippet = "<script async src=\"https://static.cloudflareinsights.com/beacon.min.js\" data-cf-beacon='{\"token\":\"31d69c5f418f426fae8541a59565a619\"}'></script>";
 for (const filename of ['index.html','place.html','explore-place.html','directory.html','explore.html','approved.html','alamein.html','services.html','buildings.html','districts.html','sectors.html','about.html','contact.html','terms.html','privacy.html','404.html']) {

@@ -7,7 +7,7 @@ const groups=[
  ['الأعمال','directory.html?kind=Company',[['الشركات','directory.html?kind=Company'],['مراكز الأعمال','directory.html?kind=Business+Centre'],['القطاعات','sectors.html']]],
  ['الخدمات','services.html',[['مسارات الخدمات','services.html'],['مواقع الخدمات','directory.html?kind=Service']]]
 ];
-const brand=(footer=false)=>'<a class="brand'+(footer?' brand--footer':'')+'" href="index.html" aria-label="دليل المدن — الرئيسية"><span class="brand-mark" aria-hidden="true"><span></span></span><span class="brand-copy"><strong>دليل المدن</strong><small>CITY GUIDE</small></span></a>';
+const brand=(footer=false)=>'<a class="brand'+(footer?' brand--footer':'')+'" href="index.html" aria-label="دليل المدن — الرئيسية"><img class="cg-brand-symbol" src="/assets/brand/city-guide-v5.2-primary.svg" width="48" height="58" alt="" aria-hidden="true"><span class="brand-copy"><strong>دليل المدن</strong><small lang="en" dir="ltr">CITY GUIDE</small></span></a>';
 const link=(label,href,page)=>'<a href="'+escapeHtml(href)+'"'+(href===page?' aria-current="page" class="active"':'')+'>'+escapeHtml(label)+'</a>';
 function menu(page,mobile=false){
  return groups.map(([label,href,children])=>'<div class="cg-nav-group">'+link(label,href,page)+'<details class="cg-nav-disclosure"><summary aria-label="'+escapeHtml('روابط '+label)+'"><span aria-hidden="true">⌄</span></summary><div class="cg-nav-links">'+children.map(([l,h])=>link(l,h,page)).join('')+'</div></details></div>').join('')+(mobile?link('عن الدليل','about.html',page)+link('تواصل معنا','contact.html',page):'');
