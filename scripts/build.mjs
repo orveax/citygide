@@ -77,7 +77,10 @@ cpSync(join(root, 'scripts/ui-components.mjs'), join(dist, 'scripts/ui-component
 cpSync(join(root, 'scripts/experience-adapters.mjs'), join(dist, 'scripts/experience-adapters.mjs'));
 cpSync(join(root, 'scripts/responsive-experiences.mjs'), join(dist, 'scripts/responsive-experiences.mjs'));
 for (const name of ['place.html', 'alamein.html', 'directory.html', 'services.html', 'buildings.html', 'districts.html', 'about.html', 'contact.html', 'terms.html', 'privacy.html', 'styles.css', '404.html']) cpSync(join(root, name), join(dist, name));
-cpSync(join(root, 'index.html'), join(dist, 'index.html'));
+const homeMetrics={TOTAL:registry.routes.length,CAPITAL:registry.routes.filter(r=>r.city==='new-capital').length,ALAMEIN:registry.routes.filter(r=>r.city==='new-alamein').length,APPROVED:registry.routes.filter(r=>r.approved).length};
+const homepage=readFileSync(join(root,'index.html'),'utf8').replace(/@@(TOTAL|CAPITAL|ALAMEIN|APPROVED)@@/g,(_,key)=>String(homeMetrics[key]));
+writeFileSync(join(dist,'index.html'),homepage);
+cpSync(join(root,'styles/homepage.css'),join(dist,'styles/homepage.css'));
 // Founder-authorized exploration is now the default visitor journey on both
 // home and directory. Formal publication approval remains a distinct dataset.
 const directoryHtml = readFileSync(join(root, 'directory.html'), 'utf8');
