@@ -1,5 +1,5 @@
 import { emitMeasurement } from './measurement.mjs';
-import { canonicalizePlaces, sourceStatusLabel, visitStatusLabel } from './catalog.mjs';
+import { canonicalizePlaces, sourceStatusLabel, visitStatusLabel, normalize } from './catalog.mjs';
 import { SERVICE_PATHWAYS, serviceEntries, releasedInstitutionalServices } from './service-pathways.mjs';
 const $ = id => document.getElementById(id);
 const create = (tag, css, value) => {const el=document.createElement(tag); if(css)el.className=css;if(value!==undefined)el.textContent=value;return el;};
@@ -12,10 +12,24 @@ try {
   const places=canonicalizePlaces(data.places);
   const permitted=new Set(['Research','Source Confirmed','Contact Verified','Published']);
   if(!places.every(p=>permitted.has(p.verification)))throw new Error('unapproved status');
+  const requested=new URLSearchParams(location.search).get('service')||location.hash.replace(/^#service-/,'');
+  const selected=SERVICE_PATHWAYS.some(g=>g.id===requested)?requested:'';
+  const cards=[];
+  if(selected)$('serviceNav').append(anchor('← جميع الخدمات','services.html','service-jump'));
+  else $('serviceGroups').classList.add('discovery-card-grid');
   for(const group of SERVICE_PATHWAYS){
     const entries=serviceEntries(places,group);
     if(!entries.length)continue;
-    $('serviceNav').append(anchor(group.label+' ('+entries.length+')','#service-'+group.id,'service-jump'));
+    const href='services.html?service='+encodeURIComponent(group.id);
+    $('serviceNav').append(anchor(group.label+' ('+entries.length+')',href,'service-jump'));
+    if(!selected){
+      const card=create('article','discovery-card service-group');
+      const art=create('div','discovery-card__art',({notary:'▤',attestation:'✓','e-signature':'✎',investors:'▣',citizens:'◎',banking:'▥'})[group.id]||'◈');art.setAttribute('aria-hidden','true');
+      const body=create('div','discovery-card__body');
+      body.append(create('h2','',group.label),create('p','',group.description),create('span','discovery-card__eyebrow',entries.length+' جهات مرتبطة بالمصدر'),anchor('استكشف الخدمة ←',href,'discovery-card__action'));
+      card.append(art,body);$('serviceGroups').append(card);cards.push({card,text:normalize(group.label+' '+group.description+' '+group.id)});continue;
+    }
+    if(group.id!==selected)continue;
     const section=create('section','service-group');
     section.id='service-'+group.id;
     const head=create('div','service-group__head');
@@ -58,6 +72,12 @@ try {
       $('serviceGroups').append(section);
       $('serviceNav').append(anchor('الخدمات المؤسسية المعتمدة','#service-institutional','service-jump'));
     }
+  }
+  const input=$('serviceSearch');
+  if(selected){input.closest('.discovery-controls').hidden=true;}
+  else {
+    const render=()=>{let count=0;const q=normalize(input.value);for(const item of cards){item.card.hidden=!!q&&!item.text.includes(q);if(!item.card.hidden)count++;}$('serviceCount').textContent=count+' مسارات خدمات';};
+    input.addEventListener('input',render);render();
   }
   const first=$('serviceGroups').firstElementChild;
   if(first?.tagName==='P')first.remove();

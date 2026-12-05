@@ -1,5 +1,6 @@
 import { emitMeasurement } from './measurement.mjs';
-import { canonicalizePlaces, sourceStatusLabel, visitStatusLabel } from './catalog.mjs';
+import { canonicalizePlaces, sourceStatusLabel, visitStatusLabel, filterPlaces } from './catalog.mjs';
+import { adaptAlameinPlaces } from './alamein-search.mjs';
 import { curatedBuildings, BUILDING_STATUS_LABELS } from './building-relations.mjs';
 const $=id=>document.getElementById(id);
 const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
@@ -13,6 +14,28 @@ try {
   if(!payload.places.every(p=>allowed.has(p.verification)))throw Error('invalid status');
   const groups=curatedBuildings(canonicalizePlaces(payload.places));
   const id=new URLSearchParams(location.search).get('id');
+  if(!id){
+    const responses=await Promise.all(['data/alamein-01.json','data/alamein-02.json'].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error('Alamein catalogue unavailable');const rows=await r.json();if(!Array.isArray(rows))throw Error('Invalid Alamein catalogue');return rows;}));
+    const buildings=canonicalizePlaces([...payload.places,...adaptAlameinPlaces(responses.flat())]).filter(p=>p.kind==='Building');
+    const groupMap=new Map(groups.map(g=>[g.buildingId,g]));
+    $('buildingControls').hidden=false;
+    $('buildingGroups').classList.add('discovery-card-grid');
+    const render=()=>{
+      const results=filterPlaces(buildings,{q:$('buildingSearch').value,city:$('buildingCity').value,sort:'relevance'});
+      $('buildingCount').textContent=results.length+' مبنى أو أصل عقاري استكشافي';
+      const cards=results.map(p=>{
+        const group=groupMap.get(p.id),card=make('article','discovery-card building-catalog-card');
+        const art=make('div','discovery-card__art','▥');art.setAttribute('aria-hidden','true');
+        const body=make('div','discovery-card__body');
+        const title=make('h2','',p.name_ar);
+        const href=group?'buildings.html?id='+encodeURIComponent(p.id):p.city==='new-alamein'?'alamein/'+encodeURIComponent(p.id)+'.html':'places/'+encodeURIComponent(p.slug)+'.html';
+        body.append(make('span','discovery-card__eyebrow',p.city==='new-alamein'?'العلمين الجديدة':'العاصمة الإدارية الجديدة'),title,make('p','',p.address||p.zone),make('span','source-status',sourceStatusLabel(p)),make('p','',group?group.linked.length+' جهات مرتبطة بالمصدر':'لا توجد علاقات جهات معروضة بعد'),link('استكشف المبنى ←',href,'discovery-card__action'));
+        card.append(art,body);return card;
+      });
+      $('buildingGroups').replaceChildren(...(cards.length?cards:[make('p','','لا توجد مبانٍ مطابقة للبحث.')]));
+    };
+    $('buildingSearch').addEventListener('input',render);$('buildingCity').addEventListener('change',render);render();
+  } else {
   const selected=id?groups.filter(group=>group.buildingId===id):groups;
   if(id&&!selected.length)$('buildingGroups').replaceChildren(make('p','building-empty','المبنى غير موجود ضمن العلاقات الموثقة حاليًا. '));
   else {
@@ -48,6 +71,7 @@ try {
       }
       section.append(list);$('buildingGroups').append(section);
     }
+  }
   }
 }catch(e){$('buildingGroups').replaceChildren(make('p','building-empty','تعذر تحميل معلومات المباني. جرّب دليل الجهات لاحقًا.'));}
 

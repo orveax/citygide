@@ -1364,3 +1364,40 @@ body { font-size: 14px; line-height: 1.9; }
 #alameinFields dd{overflow-wrap:anywhere;margin:var(--space-1) 0}
 @media(max-width:1050px){.site-header .desktop-nav{display:none}.site-header .mobile-nav{display:block;margin-inline-start:auto}}
 @media(max-width:760px){.site-header .header-action{display:none}}
+
+/* CG-UX-11: discovery-first shared card layout */
+.discovery-controls{display:grid;grid-template-columns:1fr 2fr 1fr 2fr;gap:var(--space-3);align-items:center;margin-block:var(--space-6);padding:var(--space-4);border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface)}
+.discovery-controls[hidden]{display:none}.discovery-controls input,.discovery-controls select{min-width:0;min-height:var(--control-height);font:inherit;padding:var(--space-2);border:1px solid var(--line);border-radius:var(--radius-md)}
+.discovery-controls p{grid-column:1/-1;margin:0;color:var(--muted)}
+.discovery-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4)}
+.discovery-card{display:flex;flex-direction:column;overflow:hidden;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg)}
+.discovery-card__art{display:grid;place-items:center;min-height:100px;background:linear-gradient(135deg,#e9eff4,#d6e2ea);font-size:54px;color:var(--navy)}
+.discovery-card__body{display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);flex:1;align-items:flex-start}.discovery-card__body h2{font-size:17px;line-height:1.6;margin:0}.discovery-card__body p{margin:0;font-size:12px;color:var(--text-secondary);overflow-wrap:anywhere}.discovery-card__eyebrow{font-size:11px;color:var(--text-secondary)}
+.discovery-card__action{margin-top:auto;display:inline-flex;align-items:center;min-height:var(--control-height);font-weight:700;color:var(--accent-text)}
+.city-discovery-main-link[aria-pressed=true]{background:var(--accent-action);border-color:var(--accent-action);color:#fff}
+@media(max-width:900px){.discovery-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.discovery-controls{grid-template-columns:1fr 2fr}}@media(max-width:560px){.discovery-card-grid{grid-template-columns:1fr}.discovery-controls{grid-template-columns:1fr}}
+
+/* CG-UX-11 editorial architecture and hierarchy; abstract illustrations, not place photos. */
+.discovery-card[hidden]{display:none}
+.discovery-card,.city-district-card,.place-card{border-color:var(--line);transition:border-color .18s,box-shadow .18s}
+.discovery-card:hover,.city-district-card:hover,.place-card:hover{border-color:var(--coral-300);box-shadow:var(--shadow)}
+.discovery-card__art{position:relative;isolation:isolate;min-height:128px;background:linear-gradient(135deg,#eef3f6,#cbdce6);overflow:hidden}
+.discovery-card__art::before,.discovery-card__art::after{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:70%;background:repeating-linear-gradient(90deg,transparent 0 26px,#334d631a 26px 27px);transform:skewY(-8deg);transform-origin:bottom}
+.discovery-card__art::after{inset:14px 20px 0 auto;width:34%;height:auto;border:1px solid #617c943d;background:repeating-linear-gradient(0deg,transparent 0 13px,#617c9433 13px 14px);transform:skewY(10deg)}
+.service-group.discovery-card .discovery-card__art{background:linear-gradient(135deg,var(--coral-50),var(--coral-200));color:var(--accent-text)}
+.discovery-card__body{padding:var(--space-6);gap:var(--space-3)}
+.discovery-card__body h2,.city-district-card h3{font-size:clamp(17px,1.6vw,21px);line-height:1.55;color:var(--ink);font-weight:700}
+.discovery-card__body p,.city-district-card p{font-size:13px;line-height:1.85;color:var(--text-secondary)}
+.discovery-card__action,.city-district-link{border-top:1px solid var(--line);border-radius:0;background:transparent;width:100%;justify-content:flex-start;padding:var(--space-3) 0}
+.city-discovery-card{position:relative;isolation:isolate;overflow:hidden;border-color:var(--line);padding:var(--space-8);background:linear-gradient(120deg,#fff,#edf3f7)}
+.city-discovery-card:nth-child(2){background:linear-gradient(120deg,#fff,#e5f2f4)}
+.city-discovery-card::before{content:"";display:block;width:100%;height:112px;background:linear-gradient(0deg,#49637733,transparent),repeating-linear-gradient(90deg,#506d8722 0 28px,transparent 28px 38px);clip-path:polygon(0 100%,0 58%,12% 58%,12% 25%,24% 25%,24% 50%,34% 50%,34% 0,46% 0,46% 34%,57% 34%,57% 14%,70% 14%,70% 47%,82% 47%,82% 28%,94% 28%,94% 62%,100% 62%,100% 100%)}
+.city-discovery-card:has([aria-pressed=true]){border-color:var(--accent-action);box-shadow:0 0 0 1px var(--accent-action)}
+.city-discovery-card h2{font-size:clamp(22px,2.5vw,30px)}.city-discovery-card p{font-size:14px}
+.city-district-card{border-inline-start:3px solid var(--coral-300);padding:var(--space-6)}
+.place-card__body h3{font-size:clamp(16px,1.4vw,19px);line-height:1.55;color:var(--ink)}
+.place-card__eyebrow,.place-card__checked,.place-card__field-label{color:var(--text-secondary)}
+.place-card__address{font-size:13px;line-height:1.8;color:var(--ink)}
+.place-card__english{font:600 11px/1.65 var(--font-en);color:var(--text-secondary);overflow-wrap:anywhere;margin:0;text-align:start}
+.place-card__status{gap:var(--space-2);flex-wrap:wrap}.place-card__action{min-height:var(--control-height);color:var(--accent-text)}
+@media(max-width:560px){.discovery-card__body,.city-discovery-card,.city-district-card{padding:var(--space-4)}.discovery-card__art{min-height:94px}.city-discovery-card::before{height:84px}}
