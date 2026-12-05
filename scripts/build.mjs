@@ -17,7 +17,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 // on every Cloudflare production build. Do not include build.test.mjs here:
 // that suite invokes build.mjs itself, which would recurse.
 execFileSync(process.execPath, ['--test', '--test-concurrency=1',
-  'scripts/cross-city-journey.test.mjs', 'scripts/identity-crosswalk.test.mjs', 'scripts/catalog.test.mjs', 'scripts/maps.test.mjs',
+  'scripts/search-intelligence.test.mjs', 'scripts/cross-city-journey.test.mjs', 'scripts/identity-crosswalk.test.mjs', 'scripts/catalog.test.mjs', 'scripts/maps.test.mjs',
   'scripts/service-pathways.test.mjs', 'scripts/building-relations.test.mjs',
   'scripts/measurement.test.mjs', 'scripts/ux-audit.test.mjs',
   'scripts/static-detail-routes.test.mjs', 'scripts/seo-release.test.mjs',
