@@ -586,10 +586,10 @@ function setupDetail(places, detailRecords = {}) {
 }
 
 try {
-  const places = await loadPlaces();
   if (preview) document.querySelectorAll('.announcement__inner > span:first-child').forEach(el => el.textContent = 'معاينة داخلية — السجلات لم تُعتمد للنشر العام');
   if (exploration) {
     document.querySelectorAll('.announcement__inner > span:first-child').forEach(el => el.textContent = 'نسخة استكشافية — بعض الجهات لم تُعتمد بيانات زيارتها');
+    if (!document.querySelector('.exploration-banner')) {
     const note = element('aside', 'exploration-banner');
     note.setAttribute('role', 'note');
     const box = element('div', 'container exploration-banner__inner');
@@ -597,7 +597,9 @@ try {
     box.append(link('عرض الجهات المعتمدة فقط ←', 'approved.html'));
     note.append(box);
     document.querySelector('main')?.prepend(note);
+    }
   }
+  const places = await loadPlaces();
   if ($('cards')) setupDirectory(exploration ? canonicalizePlaces(places) : places);
   if ($('title')) setupDetail(places, await loadPlaceDetails());
 } catch (error) {
