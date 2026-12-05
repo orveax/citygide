@@ -17,6 +17,15 @@ try {
   assert.equal(await card.count(),1);
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
   assert.equal(overflow,false,'horizontal overflow at '+viewport.width);
+  assert.equal(await page.locator('.cg-global-search').count(),1);
+  assert.equal(await page.locator('#cg-global-city').inputValue(),'new-alamein');
+  assert.equal(await page.locator('#cg-global-q').inputValue(),'NUCA');
+  if(viewport.width<1051){
+   await page.locator('.mobile-nav > summary').click();
+   assert.equal(await page.locator('.mobile-nav').getAttribute('open'),'');
+   await page.keyboard.press('Escape');
+   assert.equal(await page.locator('.mobile-nav').getAttribute('open'),null);
+  }
   const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
   const findings=axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}));
   const href=await card.locator('a[href*="ALM-001"]').first().getAttribute('href');
