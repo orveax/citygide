@@ -79,3 +79,7 @@ This history-preservation merge deliberately retains the current main production
 - Other historical data and feature branches: compare substantive content before selectively adopting; ancestry alone is not proof of content equivalence.
 
 Manual deletion is permitted only for the captured tips once the preservation commit is verified on main. Open PRs may close when their heads are deleted. No force-push or production UI changes in this consolidation.
+
+## Follow-up snapshot — concurrent branch updates
+
+- `cg-ux-12-governed-sync`: `428bafec2f218529dd928f6b2518f3bbc06faa02` preserved by follow-up history-only merge. Supersedes its earlier captured tip for manual deletion checks.
