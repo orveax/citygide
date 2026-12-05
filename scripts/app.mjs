@@ -1,6 +1,7 @@
 import { canonicalizePlaces, directoryReturnUrl, facetCounts, filterPlaces, paginatePlaces, placePurpose, relaxationSuggestions, resolveCanonicalPlace, safeDirectoryReturnUrl, searchSuggestions, sourceStatusLabel, visitStatusLabel } from './catalog.mjs';
 import { arrivalReadiness, navigationDecision } from './maps.mjs';
 import { buildingForPlace, buildingGroup } from './building-relations.mjs';
+import { canonicalAlameinId } from './identity-crosswalk.mjs';
 import { emitMeasurement } from './measurement.mjs';
 
 const $ = id => document.getElementById(id);
@@ -62,7 +63,7 @@ async function loadPlaces() {
   if (!exploration) return payload.places;
   const sources = await Promise.all(['data/alamein-01.json','data/alamein-02.json'].map(async path=>{const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error('Alamein catalogue unavailable');return r.json();}));
   const kinds={'Government Service':'Government','Commercial Facility':'Building','Property Asset':'Building','Healthcare Facility':'Service','Bank Branch':'Bank','Bank ATM':'Bank','Education':'University'};
-  return [...payload.places,...sources.flat().filter(p=>/^ALM-\d{3}$/.test(p.id)&&/^https:\/\//.test(p.source_url)).map(p=>({id:p.id,slug:p.id.toLowerCase(),city:'new-alamein',name_ar:p.name,name_en:'',aliases:[],kind:kinds[p.category]||(['Government','Authority','Bank','Company','Building','District','Service','Business Centre','School','University'].includes(p.category)?p.category:'Service'),role:'Unknown',zone:p.area?.startsWith('ALM — ')?p.area:'ALM — '+(p.area||'Other'),address:p.address||'غير مؤكد',address_precision:'District Only',service_type:'',service_availability:'Unknown',public_access:'Unknown',visitor_hours:'',office_hours:'',phone:'',email:'',source_url:p.source_url,evidence_limitations:p.limitations||'',evidence_summary:p.evidence||'',source_owner:p.source_owner||'',last_checked:p.checked||'',verification:'Research',directions_url:'',verified_entrance:false}))];
+  return [...payload.places,...sources.flat().filter(p=>/^ALM-\d{3}$/.test(p.id)&&/^https:\/\//.test(p.source_url)).map(p=>({id:p.id,slug:p.id.toLowerCase(),city:'new-alamein',canonical_id:canonicalAlameinId(p.id),name_ar:p.name,name_en:'',aliases:[],kind:kinds[p.category]||(['Government','Authority','Bank','Company','Building','District','Service','Business Centre','School','University'].includes(p.category)?p.category:'Service'),role:'Unknown',zone:p.area?.startsWith('ALM — ')?p.area:'ALM — '+(p.area||'Other'),address:p.address||'غير مؤكد',address_precision:'District Only',service_type:'',service_availability:'Unknown',public_access:'Unknown',visitor_hours:'',office_hours:'',phone:'',email:'',source_url:p.source_url,evidence_limitations:p.limitations||'',evidence_summary:p.evidence||'',source_owner:p.source_owner||'',last_checked:p.checked||'',verification:'Research',directions_url:'',verified_entrance:false}))];
 }
 
 function emptyState(places, filters) {

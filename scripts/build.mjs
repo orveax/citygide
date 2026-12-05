@@ -17,7 +17,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 // on every Cloudflare production build. Do not include build.test.mjs here:
 // that suite invokes build.mjs itself, which would recurse.
 execFileSync(process.execPath, ['--test', '--test-concurrency=1',
-  'scripts/catalog.test.mjs', 'scripts/maps.test.mjs',
+  'scripts/identity-crosswalk.test.mjs', 'scripts/catalog.test.mjs', 'scripts/maps.test.mjs',
   'scripts/service-pathways.test.mjs', 'scripts/building-relations.test.mjs',
   'scripts/measurement.test.mjs', 'scripts/ux-audit.test.mjs',
   'scripts/static-detail-routes.test.mjs', 'scripts/seo-release.test.mjs',
@@ -68,7 +68,7 @@ cpSync(join(root, 'scripts/alamein.mjs'), join(dist, 'scripts/alamein.mjs'));
 for (const name of ['alamein-01.json','alamein-02.json','place-details.json']) cpSync(join(root, 'data', name), join(dist, 'data', name));
 cpSync(join(root, 'scripts/catalog.mjs'), join(dist, 'scripts/catalog.mjs'));
 cpSync(join(root, 'scripts/maps.mjs'), join(dist, 'scripts/maps.mjs'));
-for (const name of ['service-pathways.mjs','services-page.mjs','building-relations.mjs','buildings-page.mjs','city-districts.mjs','measurement.mjs']) cpSync(join(root, 'scripts', name), join(dist, 'scripts', name));
+for (const name of ['identity-crosswalk.mjs','service-pathways.mjs','services-page.mjs','building-relations.mjs','buildings-page.mjs','city-districts.mjs','measurement.mjs']) cpSync(join(root, 'scripts', name), join(dist, 'scripts', name));
 for (const name of ['city-skyline.svg', 'financial-architecture.svg', 'civic-architecture.svg', 'city-skyline.webp', 'financial-illustration.webp', 'civic-illustration.webp']) {
   cpSync(join(root, 'assets', name), join(dist, 'assets', name));
 }
@@ -105,7 +105,7 @@ const relationshipAudit={
  curated_building_groups:BUILDING_RELATIONSHIPS.length,
  curated_place_links:BUILDING_RELATIONSHIPS.reduce((n,group)=>n+group.placeIds.length,0),
  manual_evidence_only:true,notion_relational_full_sync:false,
- notion_query_block:'Notion SQL allowance reached before all relation properties could be reconciled; do not claim full relations synchronization.',
+ notion_query_block:'Notion views audited; selected relationships only; full public synchronization not approved.',
  source_boundaries:'Links assert that a published source mentions a place associated with a building, not that it is operating, accepting visitors or has an approved entrance.',
  outstanding_review_ids:Object.entries(evidenceDetails.records).filter(([id,detail])=>detail.relation_evidence&&!BUILDING_RELATIONSHIPS.some(g=>g.buildingId===id||g.placeIds.includes(id))).map(([id])=>id)
 };

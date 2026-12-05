@@ -13,3 +13,9 @@ export function serviceEntries(places, group) {
   return group.placeIds.map(id=>byId.get(id)).filter(p=>p && !['District','Building'].includes(p.kind));
 }
 export function serviceGroup(id) { return SERVICE_PATHWAYS.find(g=>g.id===id); }
+
+// Imported institutional services must be explicitly released; unknown states fail closed.
+// Existing curated discovery pathways are not an imported service availability catalogue.
+export function releasedInstitutionalServices(records){
+ return records.filter(r=>r.release_scope==='Human approved' && typeof r.id==='string' && r.id && typeof r.source_url==='string' && /^https:\/\/[^\s]+$/.test(r.source_url));
+}
