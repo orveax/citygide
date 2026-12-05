@@ -1,7 +1,8 @@
 // CG-UX-08.3: identity is distinct from route and visitor authorization.
 // Explicit legacy matches are based on the Notion Master identity and repository names/sources.
-// NC-358 remains unresolved: ALM-001 may conflate the city-authority centre with the Boulevard facility.
+// NC-358 is the NUCA Boulevard facility, distinct from NC-394 (city authority centre).
 export const ALAMEIN_LEGACY = Object.freeze({
+  "NC-358": "ALM-001",
   "NC-359": "ALM-005",
   "NC-360": "ALM-006",
   "NC-365": "ALM-030",
@@ -30,3 +31,21 @@ export function publicIdForCanonical(id,city){
 export function canonicalAlameinId(publicId){
   return Object.keys(ALAMEIN_LEGACY).find(id=>ALAMEIN_LEGACY[id]===publicId) ?? ALAMEIN_DIRECT.find(id=>id.replace('NC-','ALM-')===publicId) ?? null;
 }
+
+// Legacy-only entries: preserve URLs; no Master identity or new approval inferred.
+export const ALAMEIN_LEGACY_ONLY = Object.freeze({
+  "ALM-002": "bank-branch-unmatched",
+  "ALM-008": "commercial-area-unmatched",
+  "ALM-016": "district-asset",
+  "ALM-018": "public-realm",
+  "ALM-019": "district-asset",
+  "ALM-020": "building-asset",
+  "ALM-021": "building-asset",
+  "ALM-022": "building-asset",
+  "ALM-023": "out-of-scope-healthcare",
+  "ALM-027": "residential-asset",
+  "ALM-028": "residential-asset",
+  "ALM-031": "building-asset",
+  "ALM-032": "commercial-area-unmatched",
+  "ALM-033": "announced-hospitality"
+});

@@ -1,6 +1,6 @@
 import { emitMeasurement } from './measurement.mjs';
 import { canonicalizePlaces, sourceStatusLabel, visitStatusLabel } from './catalog.mjs';
-import { SERVICE_PATHWAYS, serviceEntries } from './service-pathways.mjs';
+import { SERVICE_PATHWAYS, serviceEntries, releasedInstitutionalServices } from './service-pathways.mjs';
 const $ = id => document.getElementById(id);
 const create = (tag, css, value) => {const el=document.createElement(tag); if(css)el.className=css;if(value!==undefined)el.textContent=value;return el;};
 const anchor=(text,href,css='')=>{const el=create('a',css,text);el.href=href;return el;};
@@ -39,6 +39,25 @@ try {
       article.append(main,actions);list.append(article);
     }
     section.append(list);$('serviceGroups').append(section);
+  }
+  // Imported services are independent of the curated discovery pathways.
+  const serviceResponse=await fetch('data/institutional-services.json',{cache:'no-store'}).catch(()=>null);
+  if(serviceResponse?.ok){
+    const snapshot=await serviceResponse.json().catch(()=>null);
+    const released=snapshot?.schema_version==='1.0'&&Array.isArray(snapshot.services)?releasedInstitutionalServices(snapshot.services):[];
+    if(released.length){
+      const section=create('section','service-group');
+      section.id='service-institutional';
+      section.append(create('h2','','الخدمات المؤسسية المعتمدة'));
+      for(const service of released){
+        const item=create('article','service-entity');
+        item.append(create('h3','',service.name||service.id));
+        const source=anchor('المصدر الرسمي',service.source_url);source.target='_blank';source.rel='noopener noreferrer';item.append(source);
+        section.append(item);
+      }
+      $('serviceGroups').append(section);
+      $('serviceNav').append(anchor('الخدمات المؤسسية المعتمدة','#service-institutional','service-jump'));
+    }
   }
   const first=$('serviceGroups').firstElementChild;
   if(first?.tagName==='P')first.remove();

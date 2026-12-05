@@ -65,7 +65,7 @@ exploreDetail = exploreDetail.replace('<body data-page="detail">', '<body data-c
 writeFileSync(join(dist, 'explore-place.html'), exploreDetail);
 cpSync(join(root, 'scripts/app.mjs'), join(dist, 'scripts/app.mjs'));
 cpSync(join(root, 'scripts/alamein.mjs'), join(dist, 'scripts/alamein.mjs'));
-for (const name of ['alamein-01.json','alamein-02.json','place-details.json']) cpSync(join(root, 'data', name), join(dist, 'data', name));
+for (const name of ['alamein-01.json','alamein-02.json','place-details.json','institutional-services.json']) cpSync(join(root, 'data', name), join(dist, 'data', name));
 cpSync(join(root, 'scripts/catalog.mjs'), join(dist, 'scripts/catalog.mjs'));
 cpSync(join(root, 'scripts/maps.mjs'), join(dist, 'scripts/maps.mjs'));
 for (const name of ['identity-crosswalk.mjs','service-pathways.mjs','services-page.mjs','building-relations.mjs','buildings-page.mjs','city-districts.mjs','measurement.mjs']) cpSync(join(root, 'scripts', name), join(dist, 'scripts', name));
