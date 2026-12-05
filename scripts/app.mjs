@@ -53,15 +53,15 @@ async function loadPlaceDetails() {
 }
 
 async function loadPlaces() {
-  const response = await fetch(exploration ? 'data/exploration.json' : 'data/places.json', { cache: 'no-store' });
-  if (!response.ok) throw new Error('Could not load the catalog');
-  const payload = await response.json();
+  const read = async path => { const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw Error('Catalogue unavailable: '+path);return r.json(); };
+  const paths = exploration ? ['data/exploration.json','data/alamein-01.json','data/alamein-02.json'] : ['data/places.json'];
+  const [payload,...sources] = await Promise.all(paths.map(read));
   const requiredMode = exploration ? 'exploration' : preview ? 'preview' : 'production';
   if (payload.mode !== requiredMode || !Array.isArray(payload.places)) throw new Error('Unexpected dataset mode');
   const allowed = exploration ? new Set(['Research', 'Source Confirmed', 'Contact Verified', 'Published']) : preview ? new Set(['Source Confirmed', 'Contact Verified', 'Published']) : new Set(['Published']);
   if (!payload.places.every(place => allowed.has(place.verification))) throw new Error('Record passed the publishing gate without approval');
   if (!exploration) return payload.places;
-  const sources = await Promise.all(['data/alamein-01.json','data/alamein-02.json'].map(async path=>{const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error('Alamein catalogue unavailable');return r.json();}));
+  if(!sources.every(Array.isArray))throw Error('Invalid Alamein catalogue');
   return [...payload.places,...adaptAlameinPlaces(sources.flat())];
 }
 
