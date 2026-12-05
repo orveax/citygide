@@ -22,7 +22,7 @@ export function auditPage(html,file) {
  if(duplicates.length)findings.push('duplicate DOM ids: '+duplicates.join(', '));
  if(!/noindex,nofollow/.test(html))findings.push('pre-launch noindex policy missing');
  if(/<img\b(?![^>]*\balt=)[^>]*>/i.test(html))findings.push('image missing accessible alt');
- if(file==='districts.html'&& /href="[^"]*new-alamein/.test(html))findings.push('research-only city must not have visitor links');
+ if(file==='districts.html'&& /عرض الأماكن غير متاح بعد/.test(html))findings.push('stale unavailable city copy');
  return findings;
 }
 export function auditBuiltUx(dist) {

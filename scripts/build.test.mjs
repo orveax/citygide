@@ -616,10 +616,10 @@ test('CG-MUX-09 city discovery is bundled and the second city is explicitly unav
   const script=readFileSync(join(root,'dist/scripts/city-districts.mjs'),'utf8');
   assert.match(city,/id="districtResults"/);
   assert.match(city,/العلمين الجديدة/);
-  assert.match(city,/عرض الأماكن غير متاح بعد/);
-  assert.doesNotMatch(city,/href="[^"]*new-alamein/);
+  assert.doesNotMatch(city,/عرض الأماكن غير متاح بعد/);
+  assert.match(city,/href="[^"]*new-alamein/);
   assert.match(directory,/id="city"/);
-  assert.match(directory,/<option value="new-alamein" disabled>/);
+  assert.match(directory,/<option value="new-alamein">/);
   assert.match(directory,/id="activeCityLabel"/);
   assert.match(home,/href="districts.html"/);
   assert.match(script,/canonicalizePlaces\(data.places\)/);

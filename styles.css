@@ -1348,3 +1348,20 @@ body { font-size: 14px; line-height: 1.9; }
   :where(a,button,summary):focus-visible { outline-color: Highlight; }
   .source-status,.visit-status,.city-discovery-unavailable { border: 1px solid CanvasText; }
 }
+
+/* CG-UX-06 shared shell and semantic component tokens */
+:root{--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--radius-sm:8px;--radius-md:12px;--radius-lg:16px;--surface:var(--white);--control-height:44px}
+.site-header .header__inner{gap:var(--space-4)}
+.desktop-nav{gap:clamp(12px,1.8vw,24px)}
+.desktop-nav a{white-space:nowrap}
+.alamein-search-panel,.alamein-detail-panel{margin-block:var(--space-6)}
+.alamein-search-panel input{display:block;width:100%;min-height:var(--control-height);padding:var(--space-3);margin-block:var(--space-2);border:1px solid var(--line);border-radius:var(--radius-md);font:inherit;color:var(--ink);background:var(--surface)}
+.alamein-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--space-4)}
+.alamein-entry{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:var(--space-6)}
+.alamein-entry h2{font-size:1.1rem;margin-block:var(--space-3)}
+.alamein-entry p,.alamein-state{color:var(--muted);overflow-wrap:anywhere}
+.alamein-entry--hold{border-inline-start:4px solid var(--status-review-fg)}
+#alameinFields>div{padding-block:var(--space-3);border-bottom:1px solid var(--line)}
+#alameinFields dd{overflow-wrap:anywhere;margin:var(--space-1) 0}
+@media(max-width:1050px){.site-header .desktop-nav{display:none}.site-header .mobile-nav{display:block;margin-inline-start:auto}}
+@media(max-width:760px){.site-header .header-action{display:none}}
