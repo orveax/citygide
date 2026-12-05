@@ -81,7 +81,7 @@ test('D11 visitor pages ship with coherent navigation and noindex while launch i
 test('D36 directory verification preserves approvals and all earlier source-backed cohorts', () => {
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs')]);
   const approved = JSON.parse(readFileSync(join(root, 'dist/data/places.json'), 'utf8'));
-  const exploratory = JSON.parse(readFileSync(join(root, 'dist/data/exploration.json'), 'utf8'));
+  const exploratory = JSON.parse(readFileSync(join(root, 'data/exploration.json'), 'utf8'));
   assert.equal(approved.mode, 'production');
   assert.equal(exploratory.mode, 'exploration');
   assert.equal(approved.places.length, 2);
@@ -485,7 +485,7 @@ test('D36 adds four distinct occupants with narrowly bounded source claims and c
 
 test('D37 reconciles the duplicate Nasser mobile point and documents bank branch occupancy without inventing access', () => {
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs')]);
-  const {places} = JSON.parse(readFileSync(join(root, 'dist/data/exploration.json'), 'utf8'));
+  const {places} = JSON.parse(readFileSync(join(root, 'data/exploration.json'), 'utf8'));
   assert.ok(places.length >= 265, 'the source registry retains D37 historic entity codes');
   const visible = canonicalizePlaces(places);
   assert.equal(visible.length, places.length - 2, 'visitors see one Nasser point and no quarantined Pioneer Plaza tenant');
@@ -511,7 +511,7 @@ test('D37 reconciles the duplicate Nasser mobile point and documents bank branch
 
 test('D28 tenant follow-up adds official historic addresses but quarantines MU23 scope conflict', () => {
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs')]);
-  const {places} = JSON.parse(readFileSync(join(root, 'dist/data/exploration.json'), 'utf8'));
+  const {places} = JSON.parse(readFileSync(join(root, 'data/exploration.json'), 'utf8'));
   assert.equal(places.length, 411, 'full Notion Master now has 350 entries');
   const d28Snapshot = places.filter(p => Number(p.id.slice(3)) <= 267);
   assert.equal(d28Snapshot.length, 267);
@@ -629,4 +629,21 @@ test('CG-UX-11 city discovery bundles both governed catalogues and city filters'
   assert.match(city,/data-city-filter=""/);
   assert.match(script,/directoryReturnUrl\(\{filters:\{city:g\.city,zone:g\.zone\}\}\)/);
   assert.match(city,/noindex,nofollow/);
+});
+
+test('CG-UX-13.0.1 public artifacts exclude held and quarantined records; registered routes exist',()=>{
+ execFileSync(process.execPath,[join(root,'scripts/build.mjs')]);
+ const source=JSON.parse(readFileSync(join(root,'data/exploration.json'),'utf8'));
+ const d=JSON.parse(readFileSync(join(root,'data/place-details.json'),'utf8')).records;
+ const publicData=JSON.parse(readFileSync(join(root,'dist/data/exploration.json'),'utf8'));
+ const publicDetails=JSON.parse(readFileSync(join(root,'dist/data/place-details.json'),'utf8')).records;
+ const registry=JSON.parse(readFileSync(join(root,'dist/data/canonical-routes.json'),'utf8'));
+ const held=new Set(Object.entries(d).filter(([,v])=>['Not Public - Internal','Hold - Scope'].includes(v.visitor_release_gate)).map(([id])=>id));
+ const expected=canonicalizePlaces(source.places).filter(p=>!held.has(p.id));
+ assert.deepEqual(publicData.places,expected);
+ assert.deepEqual(Object.keys(publicDetails).sort(),expected.map(p=>p.id).sort());
+ for(const p of source.places.filter(p=>!expected.some(x=>x.id===p.id)))assert.ok(!readdirSync(join(root,'dist/places')).includes(p.slug+'.html'));
+ for(const r of registry.routes)assert.ok(readFileSync(join(root,'dist',r.path.slice(1)),'utf8').includes('<base href="/">'));
+ assert.equal(registry.routes.filter(r=>r.approved).length,2);
+ assert.equal(registry.routes.length,expected.length+65);
 });

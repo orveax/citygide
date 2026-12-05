@@ -1,6 +1,10 @@
 import { readFileSync, mkdirSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
+import { existsSync } from 'node:fs';
+import { publicSnapshots, createRouteRegistry } from './publication-boundary.mjs';
+import { SEARCH_METADATA } from './search-metadata.mjs';
+import { SERVICE_PATHWAYS, releasedInstitutionalServices } from './service-pathways.mjs';
 import { fileURLToPath } from 'node:url';
 import { validateDataset } from './validate.mjs';
 import { validatePublishedAgainstApprovals } from './notion-publisher.mjs';
@@ -21,23 +25,45 @@ execFileSync(process.execPath, ['--test', '--test-concurrency=1',
   'scripts/service-pathways.test.mjs', 'scripts/building-relations.test.mjs',
   'scripts/measurement.test.mjs', 'scripts/ux-audit.test.mjs',
   'scripts/static-detail-routes.test.mjs', 'scripts/seo-release.test.mjs',
-  'scripts/search-launch.test.mjs', 'scripts/ui-components.test.mjs', 'scripts/experience-adapters.test.mjs', 'scripts/responsive-experiences.test.mjs'
+  'scripts/search-launch.test.mjs', 'scripts/ui-components.test.mjs', 'scripts/experience-adapters.test.mjs', 'scripts/responsive-experiences.test.mjs', 'scripts/publication-boundary.test.mjs'
 ], { cwd: root, stdio: 'inherit' });
 const dataset = JSON.parse(readFileSync(join(root, 'data/published.json'), 'utf8'));
-const exploration = JSON.parse(readFileSync(join(root, 'data/exploration.json'), 'utf8'));
+const sourceExploration = JSON.parse(readFileSync(join(root, 'data/exploration.json'), 'utf8'));
 const approvalManifest = JSON.parse(readFileSync(join(root, 'data/publication-approvals.json'), 'utf8'));
-const failures = [...validateDataset(dataset, 'production'), ...validatePublishedAgainstApprovals(dataset, approvalManifest), ...validateDataset(exploration, 'exploration')];
+const failures = [...validateDataset(dataset, 'production'), ...validatePublishedAgainstApprovals(dataset, approvalManifest), ...validateDataset(sourceExploration, 'exploration')];
 if (dataset.mode !== 'production') failures.push('mode must be production');
-if (exploration.mode !== 'exploration') failures.push('exploration must have its own mode');
-if (exploration.places.length < dataset.places.length) failures.push('exploration cannot omit approved public records');
+if (sourceExploration.mode !== 'exploration') failures.push('exploration must have its own mode');
+if (sourceExploration.places.length < dataset.places.length) failures.push('exploration cannot omit approved public records');
 for (const record of dataset.places) {
-  const candidate = exploration.places.find(p => p.id === record.id);
+  const candidate = sourceExploration.places.find(p => p.id === record.id);
   if (!candidate || JSON.stringify(candidate) !== JSON.stringify(record)) failures.push(`exploration changed approved record ${record.id}`);
 }
 if (failures.length) {
   console.error(failures.join('\n'));
   process.exit(1);
 }
+
+const sourceAlamein = ['alamein-01.json','alamein-02.json'].flatMap(name => JSON.parse(readFileSync(join(root,'data',name),'utf8')));
+const sourceDetails = JSON.parse(readFileSync(join(root,'data/place-details.json'),'utf8'));
+if (sourceDetails.schema_version !== '0.1' || !sourceDetails.records || Array.isArray(sourceDetails.records)) throw Error('Invalid place details schema');
+const allowedDetails = new Set(['entity_subtype','floor_suite','unit_code','neighborhood','po_box','postal_code','contact_attribution','operational_status','audit_state','visitor_release_gate','evidence_scope','hotline_hours','entity_code','tenant_evidence_class','next_review','map_evidence_class','source_license','verification_method','relation_evidence']);
+for(const [id, details] of Object.entries(sourceDetails.records)){
+ if(!sourceExploration.places.some(p=>p.id===id)) throw Error('Orphan research detail '+id);
+ if(Object.keys(details).some(key=>!allowedDetails.has(key))) throw Error('Unsafe research detail '+id);
+ if(Object.values(details).some(v=>typeof v!=='string'||v.length>5000)) throw Error('Invalid research detail '+id);
+}
+const sourceReport=launchReadiness(sourceExploration,sourceDetails,sourceAlamein);
+if(sourceReport.validation.missing_source_ids.length || sourceReport.validation.unsafe_direction_ids.length || sourceReport.validation.orphan_detail_ids.length || sourceReport.sync.missing_detail_rows.length) {
+ console.error('CG-PUBLISH-03 data integrity gate failed',sourceReport.validation,sourceReport.sync.missing_detail_rows);
+ process.exit(1);
+}
+
+const boundary=publicSnapshots(sourceExploration,sourceDetails,dataset,sourceAlamein);
+const exploration=boundary.capital,evidenceDetails=boundary.details,alameinRecords=boundary.alamein;
+const registry=createRouteRegistry(exploration,alameinRecords,dataset);
+const publicIds=new Set(exploration.places.map(p=>p.id));
+const publicAlmIds=new Set(alameinRecords.map(p=>p.id));
+const publicRelations=BUILDING_RELATIONSHIPS.filter(g=>publicIds.has(g.buildingId)&&g.placeIds.every(id=>publicIds.has(id)));
 
 const dist = join(root, 'dist');
 rmSync(dist, { recursive: true, force: true });
@@ -70,13 +96,31 @@ exploreDetail = exploreDetail.replace('<body data-page="detail">', '<body data-c
 writeFileSync(join(dist, 'explore-place.html'), exploreDetail);
 cpSync(join(root, 'scripts/app.mjs'), join(dist, 'scripts/app.mjs'));
 cpSync(join(root, 'scripts/alamein.mjs'), join(dist, 'scripts/alamein.mjs'));
-for (const name of ['alamein-01.json','alamein-02.json','place-details.json','institutional-services.json']) cpSync(join(root, 'data', name), join(dist, 'data', name));
+for(const name of ['alamein-01.json','alamein-02.json']){
+ const rows=JSON.parse(readFileSync(join(root,'data',name),'utf8')).filter(p=>publicAlmIds.has(p.id));
+ writeFileSync(join(dist,'data',name),JSON.stringify(rows));
+}
+writeFileSync(join(dist,'data','place-details.json'),JSON.stringify(evidenceDetails));
+const institutional=JSON.parse(readFileSync(join(root,'data','institutional-services.json'),'utf8'));
+writeFileSync(join(dist,'data','institutional-services.json'),JSON.stringify({...institutional,services:releasedInstitutionalServices(institutional.services)}));
+writeFileSync(join(dist,'data','canonical-routes.json'),JSON.stringify(registry));
+cpSync(join(root,'scripts/publication-boundary.mjs'),join(dist,'scripts/publication-boundary.mjs'));
 cpSync(join(root, 'scripts/catalog.mjs'), join(dist, 'scripts/catalog.mjs'));
 cpSync(join(root, 'scripts/maps.mjs'), join(dist, 'scripts/maps.mjs'));
 for (const name of ['search-metadata.mjs','identity-crosswalk.mjs','alamein-search.mjs','service-pathways.mjs','services-page.mjs','building-relations.mjs','buildings-page.mjs','city-districts.mjs','measurement.mjs']) cpSync(join(root, 'scripts', name), join(dist, 'scripts', name));
 for (const name of ['city-skyline.svg', 'financial-architecture.svg', 'civic-architecture.svg', 'city-skyline.webp', 'financial-illustration.webp', 'civic-illustration.webp']) {
   cpSync(join(root, 'assets', name), join(dist, 'assets', name));
 }
+// Strip held aliases and relationship context from shipped modules; preserve source modules.
+writeFileSync(join(dist,'scripts','search-metadata.mjs'),'export const SEARCH_METADATA = Object.freeze('+JSON.stringify(Object.fromEntries(Object.entries(SEARCH_METADATA).filter(([id])=>publicIds.has(id))))+');\n');
+const relSource=readFileSync(join(root,'scripts','building-relations.mjs'),'utf8');
+const relEnd=relSource.indexOf('export const BUILDING_STATUS_LABELS');
+if(relEnd<0)throw Error('Relationship module contract changed');
+writeFileSync(join(dist,'scripts','building-relations.mjs'),'export const BUILDING_RELATIONSHIPS = Object.freeze('+JSON.stringify(publicRelations)+');\n'+relSource.slice(relEnd));
+const serviceSource=readFileSync(join(root,'scripts','service-pathways.mjs'),'utf8');
+const serviceEnd=serviceSource.indexOf('export function serviceEntries');
+if(serviceEnd<0)throw Error('Service module contract changed');
+writeFileSync(join(dist,'scripts','service-pathways.mjs'),'export const SERVICE_PATHWAYS = Object.freeze('+JSON.stringify(SERVICE_PATHWAYS.filter(g=>g.placeIds.every(id=>publicIds.has(id))))+');\n'+serviceSource.slice(serviceEnd));
 writeFileSync(join(dist, 'data/places.json'), JSON.stringify(dataset));
 writeFileSync(join(dist, 'data/exploration.json'), JSON.stringify(exploration));
 writeFileSync(join(dist, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n');
@@ -92,30 +136,17 @@ for (const filename of ['index.html','place.html','explore-place.html','director
   if (!html.includes('static.cloudflareinsights.com/beacon.min.js')) writeFileSync(file, html.replace('</head>', fontLinks + analyticsSnippet + '</head>'));
 }
 
-const alameinRecords = ['alamein-01.json','alamein-02.json'].flatMap(name => JSON.parse(readFileSync(join(root,'data',name),'utf8')));
-const evidenceDetails = JSON.parse(readFileSync(join(root,'data/place-details.json'),'utf8'));
-if (evidenceDetails.schema_version !== '0.1' || !evidenceDetails.records || Array.isArray(evidenceDetails.records)) throw Error('Invalid place details schema');
-const allowedDetails = new Set(['entity_subtype','floor_suite','unit_code','neighborhood','po_box','postal_code','contact_attribution','operational_status','audit_state','visitor_release_gate','evidence_scope','hotline_hours','entity_code','tenant_evidence_class','next_review','map_evidence_class','source_license','verification_method','relation_evidence']);
-for(const [id, details] of Object.entries(evidenceDetails.records)){
- if(!exploration.places.some(p=>p.id===id)) throw Error('Orphan research detail '+id);
- if(Object.keys(details).some(key=>!allowedDetails.has(key))) throw Error('Unsafe research detail '+id);
- if(Object.values(details).some(v=>typeof v!=='string'||v.length>5000)) throw Error('Invalid research detail '+id);
-}
 const launchReport=launchReadiness(exploration,evidenceDetails,alameinRecords);
-if(launchReport.validation.missing_source_ids.length || launchReport.validation.unsafe_direction_ids.length || launchReport.validation.orphan_detail_ids.length || launchReport.sync.missing_detail_rows.length) {
- console.error('CG-PUBLISH-03 data integrity gate failed',launchReport.validation,launchReport.sync.missing_detail_rows);
- process.exit(1);
-}
 writeFileSync(join(dist,'data','launch-readiness.json'),JSON.stringify(launchReport,null,2));
 const seoReport=assessSEO(exploration,evidenceDetails,alameinRecords);
 const relationshipAudit={
  schema_version:'1.0',generated_at:evidenceDetails.checked_at,notion_master_rows:exploration.places.length,
- curated_building_groups:BUILDING_RELATIONSHIPS.length,
- curated_place_links:BUILDING_RELATIONSHIPS.reduce((n,group)=>n+group.placeIds.length,0),
+ curated_building_groups:publicRelations.length,
+ curated_place_links:publicRelations.reduce((n,group)=>n+group.placeIds.length,0),
  manual_evidence_only:true,notion_relational_full_sync:false,
  notion_query_block:'Notion views audited; selected relationships only; full public synchronization not approved.',
  source_boundaries:'Links assert that a published source mentions a place associated with a building, not that it is operating, accepting visitors or has an approved entrance.',
- outstanding_review_ids:Object.entries(evidenceDetails.records).filter(([id,detail])=>detail.relation_evidence&&!BUILDING_RELATIONSHIPS.some(g=>g.buildingId===id||g.placeIds.includes(id))).map(([id])=>id)
+ outstanding_review_ids:Object.entries(evidenceDetails.records).filter(([id,detail])=>detail.relation_evidence&&!publicRelations.some(g=>g.buildingId===id||g.placeIds.includes(id))).map(([id])=>id)
 };
 writeFileSync(join(dist,'data','seo-review.json'),JSON.stringify(seoReport,null,2));
 writeFileSync(join(dist,'data','relationship-audit.json'),JSON.stringify(relationshipAudit,null,2));
@@ -130,6 +161,9 @@ writeFileSync(join(dist,'robots.txt'),['User-agent: *','Allow: /','# Pre-launch:
 console.log('CG-PUBLISH-03 Notion sync and indexing hold verified:',launchReport.sync.matched_detail_rows,'of',launchReport.sync.notion_master_rows);
 const detailCounts = buildDetailRoutes(dist, exploration, alameinRecords);
 console.log('Record-specific analytics routes:', detailCounts);
+for(const r of registry.routes)if(!existsSync(join(dist,r.path.slice(1))))throw Error('Registry route missing '+r.id);
+for(const p of boundary.excluded)if(existsSync(join(dist,'places',p.slug+'.html')))throw Error('Excluded route generated');
+console.log('CG-UX-13.0.1 public boundary:',sourceExploration.places.length,'source;',exploration.places.length,'public Capital;',registry.routes.length,'registered routes');
 const searchConfig=JSON.parse(readFileSync(join(root,'data/search-launch-config.json'),'utf8'));
 const searchPlan=createSearchPlan(searchConfig,seoReport);
 const searchReport=applySearchPlan(dist,searchPlan);
