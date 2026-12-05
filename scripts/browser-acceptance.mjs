@@ -7,7 +7,8 @@ const browser=await chromium.launch({headless:true});
 const results=[];
 try {
  for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:740}]){
-  const page=await browser.newPage({viewport, reducedMotion:'reduce'});
+  const context=await browser.newContext({viewport, reducedMotion:'reduce'});
+  const page=await context.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const response=await page.goto(base+'/directory.html?city=new-alamein&q=NUCA',{waitUntil:'domcontentloaded'});
   assert.ok(response.ok());
@@ -30,6 +31,6 @@ try {
   assert.equal(await page.locator('.building-associated__item').count(),3);
   assert.deepEqual(errors,[]);
   results.push({viewport,journey:'passed',overflow,axe:findings});
-  await page.close();
+  await context.close();
  }
 } finally {await browser.close();mkdirSync('qa-results',{recursive:true});writeFileSync('qa-results/browser.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results));}
