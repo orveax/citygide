@@ -1,5 +1,5 @@
 // CG-UX-00F: public snapshot adapters. Never consume raw Notion records.
-import {canonicalizePlaces} from './catalog.mjs';
+import {canonicalizePlaces,placePurpose} from './catalog.mjs';
 import {adaptAlameinPlaces} from './alamein-search.mjs';
 import {canonicalAlameinId} from './identity-crosswalk.mjs';
 import {curatedBuildings} from './building-relations.mjs';
@@ -57,4 +57,28 @@ export function projectDirectoryPlace(p,registry,mode='exploration'){
  const city=p.city||'new-capital';if(!Object.hasOwn(cities,city))return null;
  const type=Object.hasOwn(types,p.kind)?types[p.kind]:['School','University'].includes(p.kind)?'education':'other';
  return {public:true,id:p.id,type,name:p.name_ar,path:route,facts:{city:cities[city],buildingCode:str(p.building_code),locationRole:str(p.role),authorityType:str(p.kind)},status:status(p,{},p.verification==='Published'),legacyOnly:city==='new-alamein'&&!canonicalAlameinId(p.id)};
+}
+
+// CG-UX-17: source-bounded institutional place profile, not a merged organization.
+export function projectInstitutionalProfile(p,registry,details={},mode='exploration'){
+ const base=projectDirectoryPlace(p,registry,mode);
+ if(!base||!['corporate','government','finance'].includes(base.type))return null;
+ const d=mode==='exploration'?(details[p.id]||{}):{};
+ if(hold.has(d.visitor_release_gate))return null;
+ const roleLabels={'Administrative HQ':'مقر إداري','Public Service Point':'نقطة خدمة للجمهور',Facility:'مبنى أو منشأة',Unknown:'صفة الموقع غير مؤكدة'};
+ const purpose=placePurpose(p);
+ const role=({ 'bank-hq':'مقر إداري لبنك','bank-branch':'فرع مصرفي','bank-atm':'ماكينة ATM','public-counter':'نقطة خدمة حكومية'}[purpose])||roleLabels[p.role]||'صفة الموقع غير مؤكدة';
+ const confirmed=['Source Confirmed','Contact Verified','Published'].includes(p.verification);
+ const scope=str(p.service_type);
+ const serviceNote=p.service_availability==='Other Location'?'النشاط أو الخدمة في موقع آخر؛ لا تستخدم هذا العنوان للحصول عليها.':p.service_availability==='On-site Confirmed'?'النشاط أو الخدمة مرتبط بهذا الموقع في المصدر؛ التشغيل والاستقبال يحتاجان تحققًا.':'نطاق النشاط أو الخدمة في السجل؛ تقديمه في هذا الموقع غير مثبت.';
+ const sections=[];
+ if(base.type==='corporate')sections.push({title:'النشاط والقدرات المسجلة',rows:scope&&confirmed?[['النشاط المذكور في السجل',scope],['حدود الإثبات',serviceNote]]:[],empty:'لا يوجد وصف مؤهل للقدرات التجارية التفصيلية في البيانات الحالية.'});
+ if(base.type==='government')sections.push({title:'الاختصاص والخدمة المسجلة',rows:scope&&confirmed?[['نطاق الخدمة المذكور',scope],['حدود الإثبات',serviceNote]]:[],empty:'لا توجد اختصاصات أو إجراءات خدمة تفصيلية مؤهلة في هذا السجل.'});
+ if(base.type==='finance')sections.push({title:'صفة الموقع والخدمات المالية',rows:[['صفة الموقع',role],...(scope&&confirmed?[['الخدمة المذكورة في السجل',scope],['حدود الإثبات',serviceNote]]:[])],empty:''});
+ const office=[['المدينة',base.facts.city],['صفة الموقع',role],['العنوان المسجل',str(p.address)],['كود المبنى',str(p.building_code)],['الدور / المكتب',str(d.floor_suite)]].filter(([,v])=>v);
+ const contacts=[];
+ if(confirmed&&safeExternalUrl(p.website))contacts.push({label:'الموقع المدرج للجهة',href:safeExternalUrl(p.website)});
+ if(confirmed&&/^[+]?\d{5,18}$/.test(str(p.phone).replace(/[ ()-]/g,'')))contacts.push({label:'الهاتف المدرج',href:'tel:'+str(p.phone).replace(/[ ()-]/g,'')});
+ if(confirmed&&/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(str(p.email)))contacts.push({label:'البريد المدرج',href:'mailto:'+str(p.email)});
+ return {...base,english:str(p.name_en),role,sections,office,contacts,contactScope:str(d.contact_attribution)||'بيانات على مستوى السجل؛ لا تثبت تخصيص القناة لهذا المكتب أو الفرع.',evidence:safeExternalUrl(p.source_url)&&date(p.last_checked)?[{public:true,url:p.source_url,checked:p.last_checked,scope:'مصدر السجل؛ لا يثبت وحده التشغيل أو استقبال الزوار.'}]:[]};
 }

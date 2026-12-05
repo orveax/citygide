@@ -67,3 +67,13 @@ export function directoryCardFacts(p){
  const keys={corporate:['buildingCode'],government:['buildingCode'],finance:['buildingCode'],building:['buildingCode'],service:['buildingCode'],district:[],education:['buildingCode'],other:[]};
  return Object.hasOwn(keys,p.type)?renderFacts(p.facts,keys[p.type]):'';
 }
+
+// CG-UX-17: shared institutional panels; existing visit and map controls remain authoritative.
+export function renderInstitutionalPanels(p){
+ if(p?.public!==true||!['corporate','government','finance'].includes(p.type))return '';
+ const rows=items=>'<dl class="cg-institution-facts">'+array(items).filter(x=>Array.isArray(x)&&clean(x[0])&&clean(x[1])).map(([k,v])=>'<div><dt>'+text(k)+'</dt><dd><bdi>'+text(v)+'</bdi></dd></div>').join('')+'</dl>';
+ const title={corporate:'الملف التجاري',government:'الملف الحكومي',finance:'الملف المالي'}[p.type];
+ const sections=array(p.sections).map(s=>'<section class="cg-institution-panel"><h3>'+text(s.title)+'</h3>'+(array(s.rows).length?rows(s.rows):renderEmpty(s.empty))+'</section>').join('');
+ const contacts=array(p.contacts).filter(c=>safeExternalUrl(c.href)||/^tel:\+?\d{5,18}$/.test(c.href||'')||/^mailto:[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(c.href||'')).map(c=>'<li><a href="'+escapeHtml(c.href)+'" rel="noopener noreferrer">'+text(c.label)+'</a></li>').join('');
+ return '<article class="cg-profile cg-profile--'+p.type+' cg-institution-profile"><header class="cg-profile__head"><span class="cg-kicker">'+title+'</span><h2>الهوية المؤسسية</h2><p>'+text(p.name)+'</p>'+(clean(p.english)?'<p lang="en" dir="ltr">'+text(p.english)+'</p>':'')+'</header><div class="cg-profile__states">'+renderStatus('source',p.status?.source)+renderStatus('publication',p.status?.publication)+'</div>'+sections+'<section class="cg-institution-panel"><h3>الموقع والمقر المسجل</h3>'+rows(p.office)+'</section><section class="cg-institution-panel"><h3>قنوات التواصل المدرجة</h3><p>'+text(p.contactScope)+'</p>'+(contacts?'<ul>'+contacts+'</ul>':renderEmpty('لا توجد قناة مؤهلة للعرض في هذا الملف.'))+'</section>'+renderEvidence(p.evidence)+'</article>';
+}

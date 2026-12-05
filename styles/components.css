@@ -83,3 +83,22 @@
 .catalog-grid.is-list .cg-directory-card,.catalog-grid.is-sparse .cg-directory-card{display:grid;grid-template-columns:minmax(96px,1fr) minmax(0,4fr)}
 .catalog-grid.is-list .cg-directory-card .place-card__image,.catalog-grid.is-sparse .cg-directory-card .place-card__image{min-height:100%;height:auto}
 @media(max-width:767px){.catalog-grid.is-list .cg-directory-card,.catalog-grid.is-sparse .cg-directory-card{grid-template-columns:1fr}.catalog-grid .cg-directory-card .place-card__body{padding:16px}.catalog-grid .cg-directory-card .place-card__image{min-height:64px}.catalog-grid.is-list .cg-directory-card .place-card__image,.catalog-grid.is-sparse .cg-directory-card .place-card__image{min-height:64px}}
+
+/* CG-UX-17: live institutional profile panels */
+#institutionalProfile[hidden],#institutionalTab[hidden]{display:none!important}
+.cg-institution-profile{margin-block-end:20px;gap:20px}
+.cg-institution-profile .cg-profile__head p{margin:8px 0;overflow-wrap:anywhere}
+.cg-institution-profile .cg-profile__head p[lang=en]{text-align:start;font-size:14px;color:var(--text-secondary)}
+.cg-institution-panel{min-width:0;border-block-start:1px solid var(--line);padding-block-start:16px}
+.cg-institution-panel h3{font-size:18px;margin:0 0 12px}
+.cg-institution-panel p{font-size:14px;color:var(--text-secondary);line-height:1.8}
+.cg-institution-facts{display:grid;gap:12px;margin:0}
+.cg-institution-facts div{display:grid;gap:4px;min-width:0}
+.cg-institution-facts dt{font-size:12px;color:var(--text-secondary)}
+.cg-institution-facts dd{margin:0;overflow-wrap:anywhere;font-size:14px}
+.cg-institution-panel ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.cg-institution-panel a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;text-decoration:underline;color:var(--accent-text)}
+.cg-institution-panel a:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+body[data-institution-type=corporate] .detail-heading{border-block-start:4px solid var(--accent)}
+body[data-institution-type=government] .detail-heading,body[data-institution-type=finance] .detail-heading{border-block-start:4px solid var(--navy)}
+@media(min-width:768px){.cg-institution-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}

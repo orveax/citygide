@@ -1,6 +1,6 @@
 import { canonicalizePlaces, directoryReturnUrl, facetCounts, filterPlaces, paginatePlaces, placePurpose, relaxationSuggestions, resolveCanonicalPlace, safeDirectoryReturnUrl, searchSuggestions, sourceStatusLabel, visitStatusLabel } from './catalog.mjs';
-import { projectDirectoryPlace } from './experience-adapters.mjs';
-import { directoryCardFacts } from './ui-components.mjs';
+import { projectDirectoryPlace, projectInstitutionalProfile } from './experience-adapters.mjs';
+import { directoryCardFacts, renderInstitutionalPanels } from './ui-components.mjs';
 import { GROUPS, groupResults } from './unified-search.mjs';
 import { arrivalReadiness, navigationDecision } from './maps.mjs';
 import { buildingForPlace, buildingGroup } from './building-relations.mjs';
@@ -430,7 +430,7 @@ function setupDirectory(places) {
   renderDirectory(places);
 }
 
-function setupDetail(places, detailRecords = {}) {
+function setupDetail(places, detailRecords = {}, registry = null) {
   const routeParts = location.pathname.split('/');
   const routeName = routeParts[2]?.endsWith('.html') ? routeParts[2].slice(0,-5) : (routeParts[2] || '');
   const pathSlug = routeParts.length === 3 && routeParts[1] === 'places' &&
@@ -458,6 +458,14 @@ function setupDetail(places, detailRecords = {}) {
   if (back) back.textContent = returnHref.includes('?') || returnHref.startsWith('index.html')
     ? '← رجوع إلى نتائج بحثك' : '← رجوع إلى الدليل';
   document.title = place.name_ar + ' | دليل المدن' + (exploration ? ' — نسخة استكشافية' : preview ? ' — معاينة داخلية' : '');
+  const institution=projectInstitutionalProfile(place,registry,detailRecords,exploration?'exploration':'production');
+  const institutionalSlot=$('institutionalProfile');
+  if(institutionalSlot&&institution){
+    institutionalSlot.innerHTML=renderInstitutionalPanels(institution);
+    institutionalSlot.hidden=false;
+    document.body.dataset.institutionType=institution.type;
+    $('institutionalTab')?.removeAttribute('hidden');
+  }
   setText('title', place.name_ar); setText('crumbName', place.name_ar); setText('crumbZone', labelZone(place.zone));
   const sourceBadge = document.querySelector('.verified-badge');
   sourceBadge.textContent = 'حالة السجل: ' + sourceStatusLabel(place);
@@ -641,7 +649,7 @@ try {
     });
     setupDirectory(eligible);
   }
-  if ($('title')) setupDetail(places, await loadPlaceDetails());
+  if ($('title')) {const response=await fetch('data/canonical-routes.json');if(!response.ok)throw Error('Route registry unavailable');setupDetail(places, await loadPlaceDetails(),await response.json());}
 } catch (error) {
   console.error('Catalog unavailable:', error.message);
   if ($('cards')) {
