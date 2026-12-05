@@ -608,7 +608,7 @@ test('CG-MUX-05 visitor detail prioritizes service eligibility, access, address 
 });
 
 
-test('CG-MUX-09 city discovery is bundled and the second city is explicitly unavailable', () => {
+test('CG-UX-11 city discovery bundles both governed catalogues and city filters', () => {
   execFileSync(process.execPath,[join(root,'scripts/build.mjs')]);
   const city=readFileSync(join(root,'dist/districts.html'),'utf8');
   const directory=readFileSync(join(root,'dist/directory.html'),'utf8');
@@ -622,7 +622,11 @@ test('CG-MUX-09 city discovery is bundled and the second city is explicitly unav
   assert.match(directory,/<option value="new-alamein">/);
   assert.match(directory,/id="activeCityLabel"/);
   assert.match(home,/href="districts.html"/);
-  assert.match(script,/canonicalizePlaces\(data.places\)/);
-  assert.match(script,/directoryReturnUrl\(\{filters:\{city:'new-capital',zone:district.zone\}\}\)/);
+  assert.match(script,/canonicalizePlaces\(\[\.\.\.data\.places,\.\.\.adaptAlameinPlaces\(\[\.\.\.a,\.\.\.b\]\)\]\)/);
+  assert.match(script,/data\.places\.every\(p=>\['Research','Source Confirmed','Contact Verified','Published'\]\.includes\(p\.verification\)\)/);
+  assert.match(city,/data-city-filter="new-capital"/);
+  assert.match(city,/data-city-filter="new-alamein"/);
+  assert.match(city,/data-city-filter=""/);
+  assert.match(script,/directoryReturnUrl\(\{filters:\{city:g\.city,zone:g\.zone\}\}\)/);
   assert.match(city,/noindex,nofollow/);
 });
