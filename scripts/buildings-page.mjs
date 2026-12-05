@@ -1,3 +1,6 @@
+import { projectBuildingContext } from './experience-adapters.mjs';
+import { renderBuildingContext } from './ui-components.mjs';
+import { registeredPath } from './publication-boundary.mjs';
 import { emitMeasurement } from './measurement.mjs';
 import { canonicalizePlaces, sourceStatusLabel, visitStatusLabel, filterPlaces } from './catalog.mjs';
 import { adaptAlameinPlaces } from './alamein-search.mjs';
@@ -12,11 +15,15 @@ try {
   if(payload.mode!=='exploration'||!Array.isArray(payload.places))throw Error('invalid mode');
   const allowed=new Set(['Published','Contact Verified','Source Confirmed','Research']);
   if(!payload.places.every(p=>allowed.has(p.verification)))throw Error('invalid status');
-  const groups=curatedBuildings(canonicalizePlaces(payload.places));
+  const [registryResponse,detailsResponse]=await Promise.all([fetch('data/canonical-routes.json'),fetch('data/place-details.json')]);
+  if(!registryResponse.ok||!detailsResponse.ok)throw Error('Public registry unavailable');
+  const registry=await registryResponse.json(),details=(await detailsResponse.json()).records;
+  const publicPlaces=canonicalizePlaces(payload.places).filter(p=>registeredPath(registry,p.id));
+  const groups=curatedBuildings(publicPlaces);
   const id=new URLSearchParams(location.search).get('id');
   if(!id){
     const responses=await Promise.all(['data/alamein-01.json','data/alamein-02.json'].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error('Alamein catalogue unavailable');const rows=await r.json();if(!Array.isArray(rows))throw Error('Invalid Alamein catalogue');return rows;}));
-    const buildings=canonicalizePlaces([...payload.places,...adaptAlameinPlaces(responses.flat())]).filter(p=>p.kind==='Building');
+    const buildings=canonicalizePlaces([...payload.places,...adaptAlameinPlaces(responses.flat())]).filter(p=>p.kind==='Building'&&registeredPath(registry,p.id));
     const groupMap=new Map(groups.map(g=>[g.buildingId,g]));
     $('buildingControls').hidden=false;
     $('buildingGroups').classList.add('discovery-card-grid');
@@ -53,6 +60,8 @@ try {
       intro.append(make('p','building-group__scope',group.context));
       const source=link('مصدر بيانات المبنى',group.building.source_url,'building-source');source.target='_blank';source.rel='noopener noreferrer';intro.append(source);
       section.append(intro);
+      const context=projectBuildingContext(group.building,publicPlaces,registry,details);
+      if(context){const holder=make('div','cg-building-context');holder.innerHTML=renderBuildingContext({...context,assetOnly:true});section.append(holder);}
       const list=make('div','building-associated');
       for(const place of group.linked){
         const item=make('article','building-associated__item');
@@ -60,6 +69,8 @@ try {
         head.append(make('span','building-associated__kind',place.kind==='Bank'?'جهة مصرفية':place.kind==='Authority'?'هيئة أو جهة':place.kind==='Company'?'شركة أو منفذ':'جهة'));
         const h=make('h3');h.append(link(place.name_ar,'places/'+encodeURIComponent(place.slug)+'.html'));head.append(h);
         head.append(make('p','building-associated__address',place.address));
+        const floor=details[place.id]?.floor_suite;if(typeof floor==='string'&&floor.trim())head.append(make('p','cg-building-note','الدور / المكتب المسجل: '+floor));
+        head.append(make('p','cg-building-note',group.context));
         const states=make('div','building-associated__states');
         states.append(make('span','source-status '+(place.verification==='Research'?'source-status--research':'source-status--source'),sourceStatusLabel(place)));
         states.append(make('span','visit-status visit-status--'+(place.public_access==='Walk-in Confirmed'?'walkin':place.public_access==='By Appointment'?'appointment':'unknown'),visitStatusLabel(place)));
@@ -69,7 +80,7 @@ try {
         if(place.source_url?.startsWith('https://')){const src=link('مصدر عنوان الجهة',place.source_url,'building-source');src.target='_blank';src.rel='noopener noreferrer';actions.append(src);}
         item.append(head,actions);list.append(item);
       }
-      section.append(list);$('buildingGroups').append(section);
+      section.append(list); $('buildingGroups').append(section);
     }
   }
   }

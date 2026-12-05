@@ -77,3 +77,19 @@ export function renderInstitutionalPanels(p){
  const contacts=array(p.contacts).filter(c=>safeExternalUrl(c.href)||/^tel:\+?\d{5,18}$/.test(c.href||'')||/^mailto:[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(c.href||'')).map(c=>'<li><a href="'+escapeHtml(c.href)+'" rel="noopener noreferrer">'+text(c.label)+'</a></li>').join('');
  return '<article class="cg-profile cg-profile--'+p.type+' cg-institution-profile"><header class="cg-profile__head"><span class="cg-kicker">'+title+'</span><h2>الهوية المؤسسية</h2><p>'+text(p.name)+'</p>'+(clean(p.english)?'<p lang="en" dir="ltr">'+text(p.english)+'</p>':'')+'</header><div class="cg-profile__states">'+renderStatus('source',p.status?.source)+renderStatus('publication',p.status?.publication)+'</div>'+sections+'<section class="cg-institution-panel"><h3>الموقع والمقر المسجل</h3>'+rows(p.office)+'</section><section class="cg-institution-panel"><h3>قنوات التواصل المدرجة</h3><p>'+text(p.contactScope)+'</p>'+(contacts?'<ul>'+contacts+'</ul>':renderEmpty('لا توجد قناة مؤهلة للعرض في هذا الملف.'))+'</section>'+renderEvidence(p.evidence)+'</article>';
 }
+
+// CG-UX-18: display scoped address relationships, never inferred occupancy.
+export function renderBuildingContext(p){
+ if(p?.public!==true||!['building','relationship'].includes(p.type))return '';
+ const labels={'source-listed':'عنوان مذكور بالمصدر','address-correlated':'مطابقة عنوان بين مصدرين','restricted-access':'داخل مبنى ذي دخول مقيد','historical-registration':'عنوان تسجيل تاريخي'};
+ const precision={'District Only':'المنطقة فقط','Building Confirmed':'المبنى محدد؛ المدخل غير مؤكد','Floor Confirmed':'الطابق مسجل؛ المدخل غير مؤكد','Entrance Confirmed':'مدخل مسجل؛ راجع شروط الدخول','Pin Verified':'نقطة مسجلة؛ راجع شروط الدخول'};
+ const asset=p.asset?renderFacts(p.asset,['assetType','city','buildingCode','address'])+'<p class="cg-building-note">'+text(precision[p.asset.precision]||'دقة العنوان غير محددة')+'</p>':'';
+ const edges=array(p.edges).filter(e=>Object.hasOwn(labels,e.status)&&clean(e.scope)).map(e=>{
+ const x=p.type==='building'?e.organization:e.building;
+ const href=p.mode==='production'&&/^NC-\d+$/.test(x.id)&&/^\/places\/[a-z0-9-]+\.html$/.test(x.path)?'/place.html?slug='+encodeURIComponent(x.path.slice(8,-5)):safeEntityPath(x.path);
+ if(!href)return '';
+ const source=safeExternalUrl(e.organization.source);
+ return '<article class="cg-building-edge"><span class="cg-kicker">'+labels[e.status]+'</span><h3><a href="'+escapeHtml(href)+'">'+text(x.name)+'</a></h3>'+(clean(e.organization.floor)?'<p>الدور / المكتب المسجل: '+text(e.organization.floor)+'</p>':'')+'<p>'+text(e.scope)+'</p><p class="cg-building-note">الإشغال الحالي غير مؤكد من هذه العلاقة.</p>'+(source?'<a href="'+escapeHtml(source)+'" rel="noopener noreferrer">مصدر عنوان الجهة</a>':'')+(clean(e.organization.checked)?'<p class="cg-building-note">آخر مراجعة للسجل: '+text(e.organization.checked)+'</p>':'')+'</article>';
+ }).join('');
+ return '<article class="cg-profile cg-profile--'+p.type+' cg-building-profile"><header class="cg-profile__head"><span class="cg-kicker">'+(p.type==='building'?'BUILDING PROFILE':'INSTITUTIONAL RELATIONSHIP')+'</span><h2>'+(p.type==='building'?'ملف المبنى والعلاقات':'المبنى المرتبط بالجهة')+'</h2></header>'+asset+(p.assetOnly?'</article>':'<p class="cg-building-note">العلاقات تشير إلى عناوين مذكورة في المصادر، ولا تثبت إشغالًا حاليًا أو السماح بالدخول.</p><div class="cg-building-edges">'+(edges||renderEmpty('لا توجد علاقات مؤهلة للعرض حاليًا؛ لا يعني ذلك خلو المبنى من الجهات.'))+'</div></article>');
+}

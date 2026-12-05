@@ -102,3 +102,6 @@
 body[data-institution-type=corporate] .detail-heading{border-block-start:4px solid var(--accent)}
 body[data-institution-type=government] .detail-heading,body[data-institution-type=finance] .detail-heading{border-block-start:4px solid var(--navy)}
 @media(min-width:768px){.cg-institution-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* CG-UX-18 building profiles */
+#buildingProfile[hidden],#buildingProfileTab[hidden]{display:none!important}.cg-building-profile{margin-block-end:20px}.cg-building-edges{display:grid;gap:16px}.cg-building-edge{padding:16px;border:1px solid var(--line);border-radius:12px;min-width:0}.cg-building-edge h3{font-size:18px}.cg-building-edge a{color:var(--accent-text);text-decoration:underline;display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}.cg-building-edge p,.cg-building-note{font-size:13px;color:var(--text-secondary);line-height:1.8;margin-block:8px}.cg-building-context{margin-block:16px}.cg-building-profile .cg-facts{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}

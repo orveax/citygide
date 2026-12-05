@@ -82,3 +82,22 @@ export function projectInstitutionalProfile(p,registry,details={},mode='explorat
  if(confirmed&&/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(str(p.email)))contacts.push({label:'البريد المدرج',href:'mailto:'+str(p.email)});
  return {...base,english:str(p.name_en),role,sections,office,contacts,contactScope:str(d.contact_attribution)||'بيانات على مستوى السجل؛ لا تثبت تخصيص القناة لهذا المكتب أو الفرع.',evidence:safeExternalUrl(p.source_url)&&date(p.last_checked)?[{public:true,url:p.source_url,checked:p.last_checked,scope:'مصدر السجل؛ لا يثبت وحده التشغيل أو استقبال الزوار.'}]:[]};
 }
+
+// CG-UX-18: contextual edges are not occupancy assertions.
+export function projectBuildingContext(p,places,registry,details={},mode='exploration'){
+ const current=projectDirectoryPlace(p,registry,mode);
+ if(!current||hold.has(details[p.id]?.visitor_release_gate))return null;
+ const groups=curatedBuildings(places).filter(g=>g.building.id===p.id||g.linked.some(x=>x.id===p.id));
+ const eligible=x=>projectDirectoryPlace(x,registry,mode)&&!hold.has(details[x.id]?.visitor_release_gate);
+ const endpoint=x=>({id:x.id,name:x.name_ar,path:registeredPath(registry,x.id,mode),source:safeExternalUrl(x.source_url),checked:date(x.last_checked)?x.last_checked:'',floor:mode==='exploration'?str(details[x.id]?.floor_suite):'',sourceStatus:x.verification,visitor:x.public_access});
+ const edges=[];
+ for(const g of groups){
+  if(!eligible(g.building)||!g.linked.every(eligible))continue;
+  for(const child of g.linked){
+   if(p.kind!=='Building'&&child.id!==p.id)continue;
+   edges.push({building:endpoint(g.building),organization:endpoint(child),status:g.status,scope:g.context});
+  }
+ }
+ if(p.kind!=='Building'&&!edges.length)return null;
+ return {public:true,type:p.kind==='Building'?'building':'relationship',name:p.name_ar,mode,asset:p.kind==='Building'?{city:current.facts.city,address:str(p.address),buildingCode:str(p.building_code),assetType:mode==='exploration'?str(details[p.id]?.entity_subtype):'',precision:str(p.address_precision)}:null,edges};
+}

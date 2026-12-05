@@ -1,6 +1,6 @@
 import { canonicalizePlaces, directoryReturnUrl, facetCounts, filterPlaces, paginatePlaces, placePurpose, relaxationSuggestions, resolveCanonicalPlace, safeDirectoryReturnUrl, searchSuggestions, sourceStatusLabel, visitStatusLabel } from './catalog.mjs';
-import { projectDirectoryPlace, projectInstitutionalProfile } from './experience-adapters.mjs';
-import { directoryCardFacts, renderInstitutionalPanels } from './ui-components.mjs';
+import { projectDirectoryPlace, projectInstitutionalProfile, projectBuildingContext } from './experience-adapters.mjs';
+import { directoryCardFacts, renderInstitutionalPanels, renderBuildingContext } from './ui-components.mjs';
 import { GROUPS, groupResults } from './unified-search.mjs';
 import { arrivalReadiness, navigationDecision } from './maps.mjs';
 import { buildingForPlace, buildingGroup } from './building-relations.mjs';
@@ -465,6 +465,11 @@ function setupDetail(places, detailRecords = {}, registry = null) {
     institutionalSlot.hidden=false;
     document.body.dataset.institutionType=institution.type;
     $('institutionalTab')?.removeAttribute('hidden');
+  }
+  const buildingContext=projectBuildingContext(place,places,registry,detailRecords,exploration?'exploration':'production');
+  if(buildingContext&&$('buildingProfile')){
+    $('buildingProfile').innerHTML=renderBuildingContext(buildingContext);
+    $('buildingProfile').hidden=false;$('buildingProfileTab')?.removeAttribute('hidden');
   }
   setText('title', place.name_ar); setText('crumbName', place.name_ar); setText('crumbZone', labelZone(place.zone));
   const sourceBadge = document.querySelector('.verified-badge');
