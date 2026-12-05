@@ -77,11 +77,14 @@ writeFileSync(join(dist, 'data/exploration.json'), JSON.stringify(exploration));
 writeFileSync(join(dist, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n');
 // Cloudflare Web Analytics: page-level views without cookies or fabricated counters.
 // Applied to all generated HTML routes, including exploratory listings and Alamein.
+// Load brand fonts without blocking first paint. System fallback remains available.
+const fontStylesheet = "https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=optional";
+const fontLinks = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="'+fontStylesheet.replaceAll('&','&amp;')+'" media="print" onload="this.media=\'all\'"><noscript><link rel="stylesheet" href="'+fontStylesheet.replaceAll('&','&amp;')+'"></noscript>';
 const analyticsSnippet = "<script type=\"module\" src=\"https://static.cloudflareinsights.com/beacon.min.js\" data-cf-beacon='{\"token\":\"31d69c5f418f426fae8541a59565a619\"}'></script>";
 for (const filename of ['index.html','place.html','explore-place.html','directory.html','explore.html','approved.html','alamein.html','services.html','buildings.html','districts.html','about.html','contact.html','terms.html','privacy.html','404.html']) {
   const file = join(dist, filename);
   const html = readFileSync(file, 'utf8');
-  if (!html.includes('static.cloudflareinsights.com/beacon.min.js')) writeFileSync(file, html.replace('</head>', analyticsSnippet + '</head>'));
+  if (!html.includes('static.cloudflareinsights.com/beacon.min.js')) writeFileSync(file, html.replace('</head>', fontLinks + analyticsSnippet + '</head>'));
 }
 
 const alameinRecords = ['alamein-01.json','alamein-02.json'].flatMap(name => JSON.parse(readFileSync(join(root,'data',name),'utf8')));
