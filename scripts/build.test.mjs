@@ -85,7 +85,7 @@ test('D36 directory verification preserves approvals and all earlier source-back
   assert.equal(approved.mode, 'production');
   assert.equal(exploratory.mode, 'exploration');
   assert.equal(approved.places.length, 2);
-  assert.equal(exploratory.places.length, 350, 'current full master inventory, not frozen D36 snapshot');
+  assert.equal(exploratory.places.length, 411, 'current full master inventory, not frozen D36 snapshot');
   const d36Baseline = exploratory.places.filter(p => Number(p.id.slice(3)) <= 267);
   assert.equal(d36Baseline.length, 267);
   assert.deepEqual(exploratory.places.filter(p => p.verification === 'Published'), approved.places);
@@ -512,7 +512,7 @@ test('D37 reconciles the duplicate Nasser mobile point and documents bank branch
 test('D28 tenant follow-up adds official historic addresses but quarantines MU23 scope conflict', () => {
   execFileSync(process.execPath, [join(root, 'scripts/build.mjs')]);
   const {places} = JSON.parse(readFileSync(join(root, 'dist/data/exploration.json'), 'utf8'));
-  assert.equal(places.length, 350, 'full Notion Master now has 350 entries');
+  assert.equal(places.length, 411, 'full Notion Master now has 350 entries');
   const d28Snapshot = places.filter(p => Number(p.id.slice(3)) <= 267);
   assert.equal(d28Snapshot.length, 267);
   const unique = canonicalizePlaces(d28Snapshot);
@@ -548,9 +548,9 @@ test('CG-DATA-07 matches 350 Notion-source records without promoting visitor ent
   const dataset=JSON.parse(readFileSync(join(root,'data/exploration.json'),'utf8'));
   const details=JSON.parse(readFileSync(join(root,'data/place-details.json'),'utf8'));
   const approved=JSON.parse(readFileSync(join(root,'data/published.json'),'utf8'));
-  assert.equal(dataset.places.length,350);
-  assert.equal(Object.keys(details.records).length,350);
-  assert.equal(new Set(dataset.places.map(p=>p.id)).size,350);
+  assert.equal(dataset.places.length,411);
+  assert.equal(Object.keys(details.records).length,411);
+  assert.equal(new Set(dataset.places.map(p=>p.id)).size,411);
   assert.ok(dataset.places.every(p=>p.source_url));
   assert.ok(dataset.places.every(p=>!p.directions_url || p.verified_entrance));
   assert.deepEqual(dataset.places.filter(p=>p.verification==='Published'),approved.places);
