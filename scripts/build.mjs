@@ -101,7 +101,7 @@ if(launchReport.validation.missing_source_ids.length || launchReport.validation.
 writeFileSync(join(dist,'data','launch-readiness.json'),JSON.stringify(launchReport,null,2));
 const seoReport=assessSEO(exploration,evidenceDetails,alameinRecords);
 const relationshipAudit={
- schema_version:'1.0',generated_at:'2026-11-20',notion_master_rows:350,
+ schema_version:'1.0',generated_at:evidenceDetails.checked_at,notion_master_rows:exploration.places.length,
  curated_building_groups:BUILDING_RELATIONSHIPS.length,
  curated_place_links:BUILDING_RELATIONSHIPS.reduce((n,group)=>n+group.placeIds.length,0),
  manual_evidence_only:true,notion_relational_full_sync:false,
