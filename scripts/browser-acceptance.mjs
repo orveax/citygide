@@ -33,4 +33,5 @@ try {
   results.push({viewport,journey:'passed',overflow,axe:findings});
   await context.close();
  }
+  assert.ok(results.every(r=>r.axe.every(v=>!['critical','serious'].includes(v.impact))), 'Critical or serious accessibility violations');
 } finally {await browser.close();mkdirSync('qa-results',{recursive:true});writeFileSync('qa-results/browser.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results));}
