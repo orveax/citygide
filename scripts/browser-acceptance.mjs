@@ -57,6 +57,9 @@ try {
   assert.ok(almLinks.length&&almLinks.every(url=>new URL(url).searchParams.get('city')==='new-alamein'));
   await page.click('[data-city-filter=""]');
   assert.equal(await page.locator('.city-district-card').count(),allDistricts);
+  await page.goto(base+'/districts.html?city=new-capital&zone=CBD');
+  await page.waitForSelector('#geoProfile .cg-geo-inventory-group');
+  assert.equal(await page.locator('#geoProfile .cg-geo-metrics').count(),1);
   await page.goto(base+'/services.html');
   await page.waitForSelector('.discovery-card.service-group');
   await page.fill('#serviceSearch','التوثيق');

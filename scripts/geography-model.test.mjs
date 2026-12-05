@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {geographyModel,geographySelection,geoHref} from './geography-model.mjs';
+const p=(id,kind,zone,city='new-capital')=>({id,slug:id.toLowerCase(),name_ar:id,kind,zone,city,verification:'Research'});
+const rows=[p('NC-1','Company','CBD'),p('NC-2','Building','CBD'),p('NC-3','Bank','Other'),p('ALM-001','Service','ALM — Other','new-alamein'),p('NC-4','Authority','CBD')];
+const registry={routes:rows.slice(0,4).map(p=>({id:p.id,path:p.city==='new-alamein'?'/alamein/'+p.id+'.html':'/places/'+p.slug+'.html'}))};
+test('geography counts only registered records once and keeps unknown areas separate',()=>{const m=geographyModel([...rows,rows[0]],registry);assert.equal(m[0].metrics.total,3);assert.equal(m[1].metrics.total,1);assert.equal(m[0].zones.find(z=>z.zone==='CBD').metrics.total,2);assert.equal(m[1].zones[0].name,'المنطقة قيد التحقق');assert.equal(m[0].metrics.government,0);});
+test('district selection is city scoped and rejects invalid combinations',()=>{const m=geographyModel(rows,registry);assert.equal(geographySelection(m,'new-alamein','CBD').invalid,true);assert.equal(geographySelection(m,'new-capital','CBD').district.metrics.buildings,1);assert.match(geoHref('new-capital','Financial District'),/zone=Financial\+District/);});

@@ -2,7 +2,7 @@
 import {escapeHtml} from './ui-components.mjs';
 const groups=[
  ['استكشف','directory.html',[['دليل الجهات','directory.html'],['المباني','buildings.html'],['السجلات المعتمدة','approved.html']]],
- ['المدن','districts.html',[['كل المدن والأحياء','districts.html'],['العاصمة الإدارية','directory.html?city=new-capital'],['العلمين الجديدة','alamein.html']]],
+ ['المدن','districts.html',[['كل المدن والأحياء','districts.html'],['العاصمة الإدارية','districts.html?city=new-capital'],['العلمين الجديدة','districts.html?city=new-alamein']]],
  ['المؤسسات','directory.html?kind=Government',[['الوزارات','directory.html?kind=Government'],['الهيئات','directory.html?kind=Authority'],['البنوك','directory.html?kind=Bank']]],
  ['الأعمال','directory.html?kind=Company',[['الشركات','directory.html?kind=Company'],['مراكز الأعمال','directory.html?kind=Business+Centre']]],
  ['الخدمات','services.html',[['مسارات الخدمات','services.html'],['مواقع الخدمات','directory.html?kind=Service']]]
