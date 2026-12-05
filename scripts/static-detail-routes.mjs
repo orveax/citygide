@@ -23,7 +23,7 @@ export function buildDetailRoutes(dist,capital,alamein){
  const capDir=join(dist,'places'),almDir=join(dist,'alamein');
  mkdirSync(capDir,{recursive:true});mkdirSync(almDir,{recursive:true});
  const capitalTemplate=withBase(readFileSync(join(dist,'explore-place.html'),'utf8'));
- const alameinTemplate=withBase(readFileSync(join(dist,'alamein.html'),'utf8'));
+ const alameinTemplate=capitalTemplate;
  for(const place of publicPlaces){
   if(!safeSlug(place.slug))throw Error('Invalid public place slug: '+place.id);
   writeFileSync(join(capDir,place.slug+'.html'),metaDetail(capitalTemplate,{name:place.name_ar,city:'العاصمة الإدارية الجديدة',description:place.address+' — حالة السجل: '+(place.verification||'بحثي')+'؛ دخول الزوار حسب المعلومات الموضحة في الصفحة.',headingId:'title'}));
@@ -33,7 +33,7 @@ export function buildDetailRoutes(dist,capital,alamein){
   if(!/^ALM-\d{3}$/.test(place.id)||alameinIds.has(place.id))throw Error('Invalid or duplicate Alamein record: '+place.id);
   if(!/^https:\/\/[^\s]+$/i.test(place.source_url||''))throw Error('Unattributed Alamein source: '+place.id);
   alameinIds.add(place.id);
-  writeFileSync(join(almDir,place.id+'.html'),metaDetail(alameinTemplate,{name:place.name,city:'العلمين الجديدة',description:place.address+' — سجل استكشافي، راجع المصدر وشروط الزيارة.',headingId:'alameinPageTitle'}));
+  writeFileSync(join(almDir,place.id+'.html'),metaDetail(alameinTemplate,{name:place.name,city:'العلمين الجديدة',description:place.address+' — سجل استكشافي، راجع المصدر وشروط الزيارة.',headingId:'title'}));
  }
  return {capital:publicPlaces.length,alamein:alameinIds.size};
 }
