@@ -24,7 +24,7 @@ export function auditPublication(dist,capital,alamein){
     if(!html.includes(analytics))errors.push('Missing analytics beacon '+path);
     if(!html.includes('noindex,nofollow'))errors.push('Missing index release gate '+path);
     if(kind==='capital'&&!html.includes('data-catalog="exploration"'))errors.push('Wrong capital detail catalogue '+path);
-    if(kind==='alamein'&&!html.includes('scripts/alamein.mjs'))errors.push('Wrong Alamein detail handler '+path);
+    if(kind==='alamein'&&(!html.includes('scripts/app.mjs')||!html.includes('data-catalog="exploration"')))errors.push('Wrong Alamein detail handler '+path);
   }
   for(const scriptName of ['buildings-page.mjs','services-page.mjs']){
     const source=readFileSync(join(dist,'scripts',scriptName),'utf8');

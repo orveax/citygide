@@ -25,7 +25,8 @@ test('CG-PUBLISH-02 creates distinct page paths without promoting visitor permis
   assert.match(capitalHtml,/<h1 id="title">مركز &lt;خاص&gt;<\/h1>/);
   assert.doesNotMatch(capitalHtml,/<h1 id="title">مركز <خاص>/);
   const alameinHtml=readFileSync(join(dist,'alamein/ALM-001.html'),'utf8');
-  assert.match(alameinHtml,/<h1 id="alameinPageTitle">خدمة العلمين<\/h1>/);
+  assert.match(alameinHtml,/<h1 id="title">خدمة العلمين<\/h1>/);
+  assert.match(alameinHtml,/Visitor access unverified/);
   assert.throws(()=>buildDetailRoutes(dist,records,[...cities,...cities]),/duplicate/);
  }finally{rmSync(dist,{recursive:true,force:true});}
 });

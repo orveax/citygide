@@ -59,10 +59,10 @@ async function loadPlaces() {
   if (payload.mode !== requiredMode || !Array.isArray(payload.places)) throw new Error('Unexpected dataset mode');
   const allowed = exploration ? new Set(['Research', 'Source Confirmed', 'Contact Verified', 'Published']) : preview ? new Set(['Source Confirmed', 'Contact Verified', 'Published']) : new Set(['Published']);
   if (!payload.places.every(place => allowed.has(place.verification))) throw new Error('Record passed the publishing gate without approval');
-  if (!exploration || document.body.matches('[data-page="detail"]')) return payload.places;
+  if (!exploration) return payload.places;
   const sources = await Promise.all(['data/alamein-01.json','data/alamein-02.json'].map(async path=>{const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error('Alamein catalogue unavailable');return r.json();}));
   const kinds={'Government Service':'Government','Commercial Facility':'Building','Property Asset':'Building','Healthcare Facility':'Service','Bank Branch':'Bank','Bank ATM':'Bank','Education':'University'};
-  return [...payload.places,...sources.flat().filter(p=>/^ALM-\d{3}$/.test(p.id)&&/^https:\/\//.test(p.source_url)).map(p=>({id:p.id,slug:p.id.toLowerCase(),city:'new-alamein',name_ar:p.name,name_en:'',aliases:[],kind:kinds[p.category]||(['Government','Authority','Bank','Company','Building','District','Service','Business Centre','School','University'].includes(p.category)?p.category:'Service'),role:'Unknown',zone:p.area?.startsWith('ALM — ')?p.area:'ALM — '+(p.area||'Other'),address:p.address||'غير مؤكد',address_precision:'District Only',service_type:'',service_availability:'Unknown',public_access:'Unknown',visitor_hours:'',office_hours:'',phone:'',email:'',source_url:p.source_url,last_checked:p.checked||'',verification:'Research',directions_url:'',verified_entrance:false}))];
+  return [...payload.places,...sources.flat().filter(p=>/^ALM-\d{3}$/.test(p.id)&&/^https:\/\//.test(p.source_url)).map(p=>({id:p.id,slug:p.id.toLowerCase(),city:'new-alamein',name_ar:p.name,name_en:'',aliases:[],kind:kinds[p.category]||(['Government','Authority','Bank','Company','Building','District','Service','Business Centre','School','University'].includes(p.category)?p.category:'Service'),role:'Unknown',zone:p.area?.startsWith('ALM — ')?p.area:'ALM — '+(p.area||'Other'),address:p.address||'غير مؤكد',address_precision:'District Only',service_type:'',service_availability:'Unknown',public_access:'Unknown',visitor_hours:'',office_hours:'',phone:'',email:'',source_url:p.source_url,evidence_limitations:p.limitations||'',evidence_summary:p.evidence||'',source_owner:p.source_owner||'',last_checked:p.checked||'',verification:'Research',directions_url:'',verified_entrance:false}))];
 }
 
 function emptyState(places, filters) {
@@ -405,7 +405,8 @@ function setupDetail(places, detailRecords = {}) {
   const routeName = routeParts[2]?.endsWith('.html') ? routeParts[2].slice(0,-5) : (routeParts[2] || '');
   const pathSlug = routeParts.length === 3 && routeParts[1] === 'places' &&
     /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(routeName) ? routeName : '';
-  const slug = new URLSearchParams(location.search).get('slug') || pathSlug;
+  const legacyId = routeParts.length===3 && routeParts[1]==='alamein' && /^ALM-\d{3}$/i.test(routeName) ? routeName.toLowerCase() : '';
+  const slug = legacyId || new URLSearchParams(location.search).get('slug') || pathSlug;
   const place = resolveCanonicalPlace(places, slug);
   if (!place) {
     setText('title', 'الجهة غير موجودة في الدليل');
@@ -419,14 +420,14 @@ function setupDetail(places, detailRecords = {}) {
     url.searchParams.set('slug', place.slug);
     history.replaceState(null, '', url);
   }
-  const requestedReturn = new URLSearchParams(location.search).get('return');
+  const requestedReturn = new URLSearchParams(location.search).get('return') || (place.city==='new-alamein' ? directoryReturnUrl({filters:{city:'new-alamein'}}) : null);
   const returnHref = safeDirectoryReturnUrl(requestedReturn, { exploration });
   document.querySelectorAll('.back-link, .breadcrumbs a[href="directory.html"], .site-header .header-action')
     .forEach(anchor => { anchor.href = returnHref; });
   const back = document.querySelector('.back-link');
   if (back) back.textContent = returnHref.includes('?') || returnHref.startsWith('index.html')
     ? '← رجوع إلى نتائج بحثك' : '← رجوع إلى الدليل';
-  document.title = place.name_ar + ' | دليل العاصمة' + (exploration ? ' — نسخة استكشافية' : preview ? ' — معاينة داخلية' : '');
+  document.title = place.name_ar + ' | دليل المدن' + (exploration ? ' — نسخة استكشافية' : preview ? ' — معاينة داخلية' : '');
   setText('title', place.name_ar); setText('crumbName', place.name_ar); setText('crumbZone', labelZone(place.zone));
   const sourceBadge = document.querySelector('.verified-badge');
   sourceBadge.textContent = 'حالة السجل: ' + sourceStatusLabel(place);
@@ -436,7 +437,7 @@ function setupDetail(places, detailRecords = {}) {
     visitBadge.textContent = 'الزيارة: ' + visitStatusLabel(place);
     visitBadge.className = 'visit-status visit-status--' + (place.public_access === 'By Appointment' ? 'appointment' : place.public_access === 'Walk-in Confirmed' ? 'walkin' : 'unknown');
   }
-  setText('subtitle', labelZone(place.zone) + ' · ' + labelRole(place.role));
+  setText('subtitle', (place.city==='new-alamein'?'العلمين الجديدة':'العاصمة الإدارية الجديدة')+' · '+labelZone(place.zone)+' · '+labelRole(place.role));
   const heroArt = $('detailHeroArt');
   if (heroArt) heroArt.dataset.kind = KINDS[place.kind] ? place.kind.toLowerCase() : 'other';
   setText('detailHeroGlyph', KIND_GLYPHS[place.kind] || '⌖');
@@ -486,7 +487,11 @@ function setupDetail(places, detailRecords = {}) {
   const extraFacts = $('extraFacts');
   if (extraFacts) {
     const values = [
+      ['المدينة', place.city==='new-alamein'?'العلمين الجديدة':'العاصمة الإدارية الجديدة'],
       ['الاسم بالإنجليزية', place.name_en],
+      ['حدود الدليل', place.evidence_limitations],
+      ['ما يثبته المصدر', place.evidence_summary],
+      ['الجهة المالكة للمصدر', place.source_owner],
       ['أسماء أخرى', Array.isArray(place.aliases) ? place.aliases.join('، ') : ''],
       ['الحي / المنطقة', labelZone(place.zone)],
       ['رمز المبنى', place.building_code],
