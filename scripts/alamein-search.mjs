@@ -1,3 +1,4 @@
+import { canonicalAlameinId } from './identity-crosswalk.mjs';
 // Public identity metadata from Notion Master, 2026-12-05. No visitor authorization.
 export const ALAMEIN_SEARCH = Object.freeze({
   "NC-459": {
@@ -208,3 +209,12 @@ export const ALAMEIN_SEARCH = Object.freeze({
     "aliases": []
   }
 });
+
+const kinds=Object.freeze({'Government Service':'Government','Commercial Facility':'Building','Property Asset':'Building','Healthcare Facility':'Service','Bank Branch':'Bank','Bank ATM':'Bank','ATM':'Bank','Education':'University','District / Area':'District','City Authority':'Authority','Sales Office':'Company','Telecom Branch':'Company','Hotel / Hospitality':'Building'});
+const known=new Set(['Government','Authority','Bank','Company','Building','District','Service','Business Centre','School','University']);
+export function adaptAlameinPlaces(rows){
+ return rows.filter(p=>/^ALM-\d{3}$/.test(p.id)&&/^https:\/\//.test(p.source_url)).map(p=>{
+  const canonical_id=canonicalAlameinId(p.id),meta=ALAMEIN_SEARCH[canonical_id]||{};
+  return {id:p.id,slug:p.id.toLowerCase(),city:'new-alamein',canonical_id,name_ar:p.name,name_en:meta.name_en||'',aliases:meta.aliases||[],kind:kinds[p.category]||(known.has(p.category)?p.category:'Service'),role:'Unknown',zone:p.area?.startsWith('ALM — ')?p.area:'ALM — '+(p.area||'Other'),address:p.address||'غير مؤكد',address_precision:'District Only',service_type:'',service_availability:'Unknown',public_access:'Unknown',visitor_hours:'',office_hours:'',phone:'',email:'',source_url:p.source_url,evidence_limitations:p.limitations||'',evidence_summary:p.evidence||'',source_owner:p.source_owner||'',last_checked:p.checked||'',verification:'Research',directions_url:'',verified_entrance:false};
+ });
+}
