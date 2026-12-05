@@ -77,6 +77,7 @@ const VISIT_LABELS = {
 export const sourceStatusLabel = place => SOURCE_LABELS[place?.verification] || 'حالة المصدر غير محددة';
 export const visitStatusLabel = place => VISIT_LABELS[place?.public_access] || VISIT_LABELS.Unknown;
 
+import {sectorLabel} from './sector-model.mjs';
 const DIRECTORY_CITIES = new Set(['new-capital','new-alamein']);
 const DIRECTORY_ZONES = new Set(['Government District','Financial District','Other','CBD','MU23','Downtown','Knowledge City','Diplomatic District','Arts & Culture City','Sports City','Green River / Central Parks','Academic City X01','Planned X Sectors','Planned P Sectors',...Array.from({length:8},(_,i)=>'R'+(i+1))]);
 const validZone = v => DIRECTORY_ZONES.has(v) || /^ALM — [\p{L}\p{M}\p{N} /&().,\-]{1,100}$/u.test(v);
@@ -94,6 +95,7 @@ export function directoryReturnUrl({ target = 'directory.html', filters = {}, pa
   if (query) params.set('q', query);
   if (DIRECTORY_CITIES.has(filters.city)) params.set('city', filters.city);
   if (validZone(filters.zone)) params.set('zone', filters.zone);
+  if (safeTarget!=='approved.html'&&sectorLabel(filters.sector)) params.set('sector',filters.sector);
   if (DIRECTORY_KINDS.has(filters.kind)) params.set('kind', filters.kind);
   if (DIRECTORY_PURPOSES.has(filters.purpose)) params.set('purpose', filters.purpose);
   if (DIRECTORY_SORTS.has(filters.sort) && filters.sort !== 'relevance') params.set('sort', filters.sort);
@@ -113,13 +115,13 @@ export function safeDirectoryReturnUrl(raw, { exploration = false } = {}) {
   const page = Number(params.get('page'));
   return directoryReturnUrl({
     target: match[1],
-    filters: Object.fromEntries(['q', 'city', 'zone', 'kind', 'purpose', 'sort', 'view'].map(field => [field, params.get(field) || ''])),
+    filters: Object.fromEntries(['q', 'city', 'zone', 'kind', 'purpose', 'sort', 'view','sector'].map(field => [field, params.get(field) || ''])),
     page
   });
 }
 
 export function relaxationSuggestions(places, filters = {}) {
-  const descriptions = { q: 'كلمة البحث', city: 'المدينة', zone: 'المنطقة', kind: 'نوع الجهة', purpose: 'صفة المكان' };
+  const descriptions = { q: 'كلمة البحث', city: 'المدينة', zone: 'المنطقة', kind: 'نوع الجهة', purpose: 'صفة المكان', sector:'القطاع' };
   return Object.entries(descriptions)
     .filter(([field]) => String(filters[field] || '').trim())
     .map(([field, label]) => ({ field, label, count: filterPlaces(places, { ...filters, [field]: '' }).length }))
@@ -196,13 +198,14 @@ function matchingPlaces(places, filters = {}) {
     if (filters.city && (place.city || 'new-capital') !== filters.city) return false;
     if (filters.zone && place.zone !== filters.zone) return false;
     if (filters.kind && place.kind !== filters.kind) return false;
+    if (filters.sector && place.business_sector!==filters.sector)return false;
     if (filters.purpose && placePurpose(place) !== filters.purpose) return false;
     if (identityId) return exactIdentity(identityId,place);
     if (intentIds.has(place.id)) return true;
     if (!tokens.length) return true;
     const searchText = normalize([
       place.name_ar, place.name_en, place.address, place.building_code, place.zone, place.id, place.canonical_id,
-      place.service_type, ...searchAliases(place)
+      place.service_type, place.sector_search, ...searchAliases(place)
     ].join(' '));
     return tokens.every(token => searchText.includes(token));
   });
@@ -237,7 +240,7 @@ export function searchSuggestions(places, filters = {}, limit = 8) {
     const name = normalize(place.name_ar);
     const english = normalize(place.name_en);
     const aliases = searchAliases(place).map(normalize);
-    const service = normalize(place.service_type);
+    const service = normalize([place.service_type,place.sector_search].join(' '));
     return [name, english, service, ...aliases].some(text => text.includes(query));
   });
   const ranked = matches.map(place => {
@@ -263,11 +266,11 @@ export function searchSuggestions(places, filters = {}, limit = 8) {
 // field is intentionally ignored so users can see the available alternatives
 // without losing their active query or other filters.
 export function facetCounts(places, filters = {}, field) {
-  if (!['zone', 'kind', 'purpose'].includes(field)) throw new Error('Unsupported directory facet');
+  if (!['zone', 'kind', 'purpose','sector'].includes(field)) throw new Error('Unsupported directory facet');
   const scoped = matchingPlaces(places, { ...filters, [field]: '' });
   const counts = { '': scoped.length };
   for (const place of scoped) {
-    const key = field === 'purpose' ? placePurpose(place) : place[field];
+    const key = field === 'purpose' ? placePurpose(place) : field==='sector'?place.business_sector:place[field];
     if (key) counts[key] = (counts[key] || 0) + 1;
   }
   return counts;

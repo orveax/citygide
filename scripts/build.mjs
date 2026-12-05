@@ -2,6 +2,7 @@ import { readFileSync, mkdirSync, cpSync, writeFileSync, rmSync } from 'node:fs'
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { existsSync } from 'node:fs';
+import { sectorProjection } from './sector-model.mjs';
 import { publicSnapshots, createRouteRegistry } from './publication-boundary.mjs';
 import { SEARCH_METADATA } from './search-metadata.mjs';
 import { SERVICE_PATHWAYS, releasedInstitutionalServices } from './service-pathways.mjs';
@@ -26,7 +27,7 @@ execFileSync(process.execPath, ['--test', '--test-concurrency=1',
   'scripts/service-pathways.test.mjs', 'scripts/building-relations.test.mjs',
   'scripts/measurement.test.mjs', 'scripts/ux-audit.test.mjs',
   'scripts/static-detail-routes.test.mjs', 'scripts/seo-release.test.mjs',
-  'scripts/search-launch.test.mjs', 'scripts/ui-components.test.mjs', 'scripts/experience-adapters.test.mjs', 'scripts/responsive-experiences.test.mjs', 'scripts/publication-boundary.test.mjs', 'scripts/shared-shell.test.mjs', 'scripts/unified-search.test.mjs', 'scripts/directory-integration.test.mjs', 'scripts/institutional-profile.test.mjs', 'scripts/building-context.test.mjs', 'scripts/geography-model.test.mjs', 'scripts/service-model.test.mjs'
+  'scripts/search-launch.test.mjs', 'scripts/ui-components.test.mjs', 'scripts/experience-adapters.test.mjs', 'scripts/responsive-experiences.test.mjs', 'scripts/publication-boundary.test.mjs', 'scripts/shared-shell.test.mjs', 'scripts/unified-search.test.mjs', 'scripts/directory-integration.test.mjs', 'scripts/institutional-profile.test.mjs', 'scripts/building-context.test.mjs', 'scripts/geography-model.test.mjs', 'scripts/service-model.test.mjs', 'scripts/sector-model.test.mjs'
 ], { cwd: root, stdio: 'inherit' });
 const dataset = JSON.parse(readFileSync(join(root, 'data/published.json'), 'utf8'));
 const sourceExploration = JSON.parse(readFileSync(join(root, 'data/exploration.json'), 'utf8'));
@@ -76,7 +77,7 @@ cpSync(join(root, 'styles/components.css'), join(dist, 'styles/components.css'))
 cpSync(join(root, 'scripts/ui-components.mjs'), join(dist, 'scripts/ui-components.mjs'));
 cpSync(join(root, 'scripts/experience-adapters.mjs'), join(dist, 'scripts/experience-adapters.mjs'));
 cpSync(join(root, 'scripts/responsive-experiences.mjs'), join(dist, 'scripts/responsive-experiences.mjs'));
-for (const name of ['place.html', 'alamein.html', 'directory.html', 'services.html', 'buildings.html', 'districts.html', 'about.html', 'contact.html', 'terms.html', 'privacy.html', 'styles.css', '404.html']) cpSync(join(root, name), join(dist, name));
+for (const name of ['place.html', 'alamein.html', 'directory.html', 'services.html', 'buildings.html', 'districts.html', 'sectors.html', 'about.html', 'contact.html', 'terms.html', 'privacy.html', 'styles.css', '404.html']) cpSync(join(root, name), join(dist, name));
 const homeMetrics={TOTAL:registry.routes.length,CAPITAL:registry.routes.filter(r=>r.city==='new-capital').length,ALAMEIN:registry.routes.filter(r=>r.city==='new-alamein').length,APPROVED:registry.routes.filter(r=>r.approved).length};
 const homepage=readFileSync(join(root,'index.html'),'utf8').replace(/@@(TOTAL|CAPITAL|ALAMEIN|APPROVED)@@/g,(_,key)=>String(homeMetrics[key]));
 writeFileSync(join(dist,'index.html'),homepage);
@@ -108,6 +109,10 @@ writeFileSync(join(dist,'data','place-details.json'),JSON.stringify(evidenceDeta
 const institutional=JSON.parse(readFileSync(join(root,'data','institutional-services.json'),'utf8'));
 writeFileSync(join(dist,'data','institutional-services.json'),JSON.stringify({...institutional,services:releasedInstitutionalServices(institutional.services)}));
 writeFileSync(join(dist,'data','canonical-routes.json'),JSON.stringify(registry));
+const sectorRows=JSON.parse(readFileSync(join(root,'data','sector-profiles.json'),'utf8'));
+const sectorPublic=sectorProjection(sectorRows.records,registry);
+writeFileSync(join(dist,'data','sector-profiles.json'),JSON.stringify({records:sectorPublic}));
+for(const name of ['sector-model.mjs','sectors-page.mjs'])cpSync(join(root,'scripts',name),join(dist,'scripts',name));
 cpSync(join(root,'scripts/publication-boundary.mjs'),join(dist,'scripts/publication-boundary.mjs'));
 cpSync(join(root, 'scripts/catalog.mjs'), join(dist, 'scripts/catalog.mjs'));
 cpSync(join(root, 'scripts/maps.mjs'), join(dist, 'scripts/maps.mjs'));
@@ -134,7 +139,7 @@ writeFileSync(join(dist, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n  
 const fontStylesheet = "https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=optional";
 const fontLinks = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="'+fontStylesheet.replaceAll('&','&amp;')+'" media="print" onload="this.media=\'all\'"><noscript><link rel="stylesheet" href="'+fontStylesheet.replaceAll('&','&amp;')+'"></noscript>';
 const analyticsSnippet = "<script async src=\"https://static.cloudflareinsights.com/beacon.min.js\" data-cf-beacon='{\"token\":\"31d69c5f418f426fae8541a59565a619\"}'></script>";
-for (const filename of ['index.html','place.html','explore-place.html','directory.html','explore.html','approved.html','alamein.html','services.html','buildings.html','districts.html','about.html','contact.html','terms.html','privacy.html','404.html']) {
+for (const filename of ['index.html','place.html','explore-place.html','directory.html','explore.html','approved.html','alamein.html','services.html','buildings.html','districts.html','sectors.html','about.html','contact.html','terms.html','privacy.html','404.html']) {
   const file = join(dist, filename);
   const html = readFileSync(file, 'utf8');
   if (!html.includes('static.cloudflareinsights.com/beacon.min.js')) writeFileSync(file, html.replace('</head>', fontLinks + analyticsSnippet + '</head>'));
@@ -144,7 +149,7 @@ for (const filename of ['index.html','place.html','explore-place.html','director
 cpSync(join(root,'styles/shell.css'),join(dist,'styles/shell.css'));
 cpSync(join(root,'scripts/shell-interactions.mjs'),join(dist,'scripts/shell-interactions.mjs'));
 for(const name of ['unified-search.mjs','global-search.mjs'])cpSync(join(root,'scripts',name),join(dist,'scripts',name));
-for(const page of ['index.html','directory.html','explore.html','approved.html','place.html','explore-place.html','alamein.html','services.html','buildings.html','districts.html','about.html','contact.html','terms.html','privacy.html','404.html']){
+for(const page of ['index.html','directory.html','explore.html','approved.html','place.html','explore-place.html','alamein.html','services.html','buildings.html','districts.html','sectors.html','about.html','contact.html','terms.html','privacy.html','404.html']){
  const file=join(dist,page);writeFileSync(file,applySharedShell(readFileSync(file,'utf8'),page));
 }
 const launchReport=launchReadiness(exploration,evidenceDetails,alameinRecords);

@@ -1,3 +1,4 @@
+import {SECTORS,sectorLabel,enrichSectors} from './sector-model.mjs';
 import { canonicalizePlaces, directoryReturnUrl, facetCounts, filterPlaces, paginatePlaces, placePurpose, relaxationSuggestions, resolveCanonicalPlace, safeDirectoryReturnUrl, searchSuggestions, sourceStatusLabel, visitStatusLabel } from './catalog.mjs';
 import { projectDirectoryPlace, projectInstitutionalProfile, projectBuildingContext } from './experience-adapters.mjs';
 import { directoryCardFacts, renderInstitutionalPanels, renderBuildingContext } from './ui-components.mjs';
@@ -66,7 +67,8 @@ async function loadPlaces() {
   if (!payload.places.every(place => allowed.has(place.verification))) throw new Error('Record passed the publishing gate without approval');
   if (!exploration) return payload.places;
   if(!sources.every(Array.isArray))throw Error('Invalid Alamein catalogue');
-  return [...payload.places,...adaptAlameinPlaces(sources.flat())];
+  const records=await read('data/sector-profiles.json').catch(()=>({records:[]}));
+  return enrichSectors([...payload.places,...adaptAlameinPlaces(sources.flat())],records.records||[]);
 }
 
 function emptyState(places, filters) {
@@ -103,7 +105,7 @@ function emptyState(places, filters) {
 function currentDirectoryReturnUrl() {
   return directoryReturnUrl({
     target: home ? 'index.html' : exploration ? 'directory.html' : 'approved.html',
-    filters: { q: $('q')?.value, city: $('city')?.value, zone: $('zone')?.value, kind: $('kind')?.value, purpose: $('purpose')?.value, sort: $('sort')?.value, view: document.body.dataset.view },
+    filters: { q: $('q')?.value, city: $('city')?.value, zone: $('zone')?.value, kind: $('kind')?.value, purpose: $('purpose')?.value, sector:$('sector')?.value||'', sort: $('sort')?.value, view: document.body.dataset.view },
     page: currentPage
   });
 }
@@ -157,6 +159,7 @@ function placeCard(place) {
   body.append(location, title);
   if (place.name_en) { const english=element('p','place-card__english',place.name_en); english.lang='en'; english.dir='ltr'; body.append(english); }
   body.append(address);
+  if(place.sector_profile)body.append(element('p','cg-kicker',sectorLabel(place.business_sector)));
   if(projection){const facts=directoryCardFacts(projection);if(facts){const holder=element('div','cg-directory-facts');holder.innerHTML=facts;body.append(holder);}}
   body.append(status);
   if (exploration && place.verification === 'Research')
@@ -175,6 +178,7 @@ function renderActiveFilters(places, filters) {
     ['city', exploration&&filters.city ? (filters.city==='new-alamein'?'العلمين الجديدة':'العاصمة الإدارية الجديدة') : ''],
     ['zone', filters.zone ? labelZone(filters.zone) : ''],
     ['kind', filters.kind ? labelKind(filters.kind) : ''],
+    ['sector',sectorLabel(filters.sector)],
     ['purpose', filters.purpose ? PURPOSE_LABELS[filters.purpose] : '']
   ].filter(([, label]) => label);
   holder.hidden = !active.length;
@@ -196,7 +200,7 @@ function renderActiveFilters(places, filters) {
     const reset = element('button', 'active-filters__clear', 'مسح الكل');
     reset.type = 'button';
     reset.addEventListener('click', () => {
-      for (const field of ['q', 'zone', 'kind', 'purpose', ...(exploration?['city']:[])]) if ($(field)) $(field).value = '';
+      for (const field of ['q', 'zone', 'kind', 'purpose','sector', ...(exploration?['city']:[])]) if ($(field)) $(field).value = '';
       renderDirectory(places, { resetPage: true });
     });
     holder.append(reset);
@@ -207,6 +211,7 @@ function renderFacets(places, filters) {
   if (!$('districtShortcuts')) return;
   const zones = facetCounts(places, filters, 'zone');
   const kinds = facetCounts(places, filters, 'kind');
+  if($('sector')){const counts=facetCounts(places,filters,'sector');for(const o of $('sector').options){if(!o.dataset.label)o.dataset.label=o.textContent;o.textContent=o.dataset.label+' ('+(counts[o.value]||0)+')';}}
   const purposes = $('purpose') ? facetCounts(places, filters, 'purpose') : null;
 
   for (const [field, counts] of [['zone', zones], ['kind', kinds]]) {
@@ -303,7 +308,7 @@ function renderPagination(pageData, places) {
 
 function renderDirectory(places, { resetPage = false } = {}) {
   if (resetPage) currentPage = 1;
-  const filters = { q: $('q').value, city: $('city')?.value || '', kind: $('kind').value, zone: $('zone').value, purpose: $('purpose')?.value || '', sort: $('sort').value, view: document.body.dataset.view || 'grid' };
+  const filters = { q: $('q').value, city: $('city')?.value || '', kind: $('kind').value, zone: $('zone').value, purpose: $('purpose')?.value || '', sector:$('sector')?.value||'', sort: $('sort').value, view: document.body.dataset.view || 'grid' };
   const results = filterPlaces(places, filters);
   const groups=$('cg-search-groups');
   if(groups){
@@ -339,7 +344,7 @@ function renderDirectory(places, { resetPage = false } = {}) {
   renderFacets(places, filters);
   syncChips(); syncViews();
   const url = new URL(location.href);
-  for (const field of ['q', 'city', 'kind', 'zone', 'purpose', 'sort', 'view']) {
+  for (const field of ['q', 'city', 'kind', 'zone', 'purpose', 'sort', 'view','sector']) {
     if (filters[field] && !(field === 'sort' && filters.sort === 'relevance')) url.searchParams.set(field, filters[field]);
     else url.searchParams.delete(field);
   }
@@ -387,12 +392,13 @@ function setupSearchSuggestions(places) {
 function setupDirectory(places) {
   const fullDirectoryUrl = () => directoryReturnUrl({
     target: 'directory.html',
-    filters: { q: $('q').value, city: $('city')?.value || '', kind: $('kind').value, zone: $('zone').value, purpose: $('purpose')?.value || '', sort: $('sort').value, view: document.body.dataset.view }
+    filters: { q: $('q').value, city: $('city')?.value || '', kind: $('kind').value, zone: $('zone').value, purpose: $('purpose')?.value || '', sector:$('sector')?.value||'', sort: $('sort').value, view: document.body.dataset.view }
   });
   const params = new URLSearchParams(location.search);
+  if($('sector'))for(const [id,,label] of SECTORS){const o=element('option','',label);o.value=id;$('sector').append(o);}
   if ($('city') && !exploration) { $('city').value='new-capital'; $('city').disabled=true; }
   for(const field of ['zone','kind']) {const select=$(field);if(!select)continue;const values=[...new Set(places.map(p=>p[field]).filter(Boolean))].sort();for(const value of values)if(![...select.options].some(o=>o.value===value)){const option=element('option','',field==='zone'?labelZone(value):labelKind(value));option.value=value;select.append(option);}}
-  for (const field of ['q', 'city', 'kind', 'zone', 'purpose', 'sort']) {
+  for (const field of ['q', 'city', 'kind', 'zone', 'purpose', 'sort','sector']) {
     const value = params.get(field);
     if (!$(field)) continue;
     if (value && ($(field).tagName === 'INPUT' || [...$(field).options].some(o => o.value === value))) $(field).value = value;
@@ -411,7 +417,7 @@ function setupDirectory(places) {
     const region=document.querySelector('.catalog-results');
     if(region) {region.setAttribute('tabindex','-1');region.focus({preventScroll:true});region.scrollIntoView({behavior:'smooth',block:'start'});}
   });
-  for (const field of ['q', 'city', 'kind', 'zone', 'purpose', 'sort']) if ($(field)) $(field).addEventListener(field === 'q' ? 'input' : 'change', () => {
+  for (const field of ['q', 'city', 'kind', 'zone', 'purpose', 'sort','sector']) if ($(field)) $(field).addEventListener(field === 'q' ? 'input' : 'change', () => {
     if(field==='city') $('zone').value='';
     if(field !== 'q') emitMeasurement('filter_changed',{context:home?'home':exploration?'directory':'approved'});
     renderDirectory(places, { resetPage: true });
@@ -466,6 +472,7 @@ function setupDetail(places, detailRecords = {}, registry = null) {
     document.body.dataset.institutionType=institution.type;
     $('institutionalTab')?.removeAttribute('hidden');
   }
+  if(exploration&&place.sector_profile&&institutionalSlot){const r=place.sector_profile,section=element('section','content-card cg-sector-detail');section.append(element('h2','','القطاع والقدرات التجارية المسجلة'),element('p','',sectorLabel(r.sector)),element('p','',r.summary),element('p','source-note',r.scope));const source=element('a','','مصدر النشاط');source.href=r.source;source.rel='noopener noreferrer';section.append(source);institutionalSlot.append(section);institutionalSlot.hidden=false;$('institutionalTab')?.removeAttribute('hidden');}
   const buildingContext=projectBuildingContext(place,places,registry,detailRecords,exploration?'exploration':'production');
   if(buildingContext&&$('buildingProfile')){
     $('buildingProfile').innerHTML=renderBuildingContext(buildingContext);

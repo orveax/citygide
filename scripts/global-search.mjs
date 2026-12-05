@@ -1,3 +1,4 @@
+import {enrichSectors} from './sector-model.mjs';
 import {suggestions} from './unified-search.mjs';
 import {adaptAlameinPlaces} from './alamein-search.mjs';
 const form=document.querySelector('.cg-global-search');
@@ -6,7 +7,7 @@ if(form){
  const mode=form.getAttribute('action')==='approved.html'?'production':'exploration';
  let promise,version=0;
  const read=async path=>{const r=await fetch(path);if(!r.ok)throw Error('Search unavailable');return r.json();};
- const load=()=>promise??=(async()=>{const [registry,p,...rest]=await Promise.all([read('/data/canonical-routes.json'),read(mode==='production'?'/data/places.json':'/data/exploration.json'),...(mode==='exploration'?[read('/data/alamein-01.json'),read('/data/alamein-02.json')]:[])]);return {registry,places:[...p.places,...(rest.length?adaptAlameinPlaces(rest.flat()):[])]};})().catch(e=>{promise=null;throw e;});
+ const load=()=>promise??=(async()=>{const [registry,p,...rest]=await Promise.all([read('/data/canonical-routes.json'),read(mode==='production'?'/data/places.json':'/data/exploration.json'),...(mode==='exploration'?[read('/data/alamein-01.json'),read('/data/alamein-02.json')]:[])]);const places=[...p.places,...(rest.length?adaptAlameinPlaces(rest.flat()):[])];const sectors=mode==='exploration'?await read('/data/sector-profiles.json').catch(()=>({records:[]})):{records:[]};return {registry,places:enrichSectors(places,sectors.records||[])};})().catch(e=>{promise=null;throw e;});
  const close=()=>{version++;panel.hidden=true;list.replaceChildren();};
  async function refresh(){const token=++version;const q=input.value.trim();if(q.length<2){close();return;}
  try{const {registry,places}=await load();if(token!==version)return;const hits=suggestions(places,registry,{q,city:city.value,mode});list.replaceChildren();

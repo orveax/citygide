@@ -1,0 +1,2 @@
+# CG-UX-17/15.1 — Sector intelligence
+15 explicitly curated profiles from preceding 36-record live Notion audit; 13 Capital and 2 Alamein. Source-derived summaries, not new independent web verification. Public registry projection excludes unmatched identities. No new releases or visitor approvals. Eleven Notion taxonomy options; empty sectors explicitly identified. Approved catalogue remains unchanged. Performance deferred. Main only.

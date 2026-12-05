@@ -1,0 +1,156 @@
+{
+  "schema_version": "1.0",
+  "reviewed_at": "2026-12-05",
+  "records": [
+    {
+      "id": "NC-74",
+      "name": "Code Cruze",
+      "city": "new-capital",
+      "sector": "ict",
+      "summary": "تطوير التطبيقات والويب والبرمجيات المؤسسية والاستضافة والذكاء الاصطناعي وتحليل البيانات والتسويق الرقمي.",
+      "keywords": "Software SaaS Hosting AI Web Development Digital Marketing",
+      "source": "https://codecruze.com/",
+      "scope": "نشاط المؤسسة وفق المصدر المسجل؛ لا يثبت تقديم الخدمة بالمكتب المحلي أو التشغيل أو استقبال الزوار."
+    },
+    {
+      "id": "NC-431",
+      "name": "VOCTOS",
+      "city": "new-capital",
+      "sector": "ict",
+      "summary": "تحسين الظهور بمحركات البحث والتسويق الرقمي وتطوير الويب.",
+      "keywords": "SEO AI Web Development Digital Marketing",
+      "source": "https://www.voctos.com/about/",
+      "scope": "نشاط المؤسسة وفق المصدر المسجل؛ لا يثبت تقديم الخدمة بالمكتب المحلي أو التشغيل أو استقبال الزوار."
+    },
+    {
+      "id": "NC-405",
+      "name": "Smart CS",
+      "city": "new-capital",
+      "sector": "ict",
+      "summary": "تكامل الأنظمة والأمن السيبراني والبنية التحتية الذكية والتحول الرقمي.",
+      "keywords": "Systems Integration Cybersecurity IT Infrastructure Digital Transformation",
+      "source": "https://smartcs.tech/services",
+      "scope": "نشاط المؤسسة وفق المصدر المسجل؛ لا يثبت تقديم الخدمة بالمكتب المحلي أو التشغيل أو استقبال الزوار."
+    },
+    {
+      "id": "NC-399",
+      "name": "Photon Smart",
+      "city": "new-capital",
+      "sector": "ict",
+      "summary": "الأجهزة المتصلة وإنترنت الأشياء والذكاء الاصطناعي والبرمجيات المدمجة والمنصات السحابية.",
+      "keywords": "IoT AI Embedded Software Cloud",
+      "source": "https://photonsmart.tech/company/",
+      "scope": "نشاط المؤسسة وفق المصدر المسجل؛ لا يثبت تقديم الخدمة بالمكتب المحلي أو التشغيل أو استقبال الزوار."
+    },
+    {
+      "id": "NC-352",
+      "name": "FORTEC",
+      "city": "new-capital",
+      "sector": "ict",
+      "summary": "الإلكترونيات الصناعية والشاشات والأنظمة المدمجة ومصادر الطاقة.",
+      "keywords": "Industrial Electronics Embedded Systems",
+      "source": "https://www.fortec.eg/Company/",
+      "scope": "نشاط المؤسسة وفق المصدر المسجل؛ لا يثبت تقديم الخدمة بالمكتب المحلي أو التشغيل أو استقبال الزوار."
+    },
+    {
+      "id": "NC-430",
+      "name": "KMT Legal",
+      "city": "new-capital",
+      "sector": "professional",
+      "summary": "تأسيس الشركات والاستشارات المؤسسية والعقود التجارية والمسائل العقارية.",
+      "keywords": "Legal Company Formation Commercial Contracts",
+      "source": "https://www.kmtlegal.org/services/company-formation",
+      "scope": "نشاط المؤسسة وفق المصدر المسجل؛ لا يثبت تقديم الخدمة بالمكتب المحلي أو التشغيل أو استقبال الزوار."
+    },
+    {
+      "id": "NC-390",
+      "name": "Ahmed Abbas Wafa",
+      "city": "new-capital",
+      "sector": "professional",
+      "summary": "المحاسبة والمراجعة والاستشارات الضريبية والامتثال.",
+      "keywords": "Accounting Audit Tax Compliance",
+      "source": "https://ahmedwafa.com/",
+      "scope": "نشاط المؤسسة وفق المصدر المسجل؛ لا يثبت تقديم الخدمة بالمكتب المحلي أو التشغيل أو استقبال الزوار."
+    },
+    {
+      "id": "NC-353",
+      "name": "Allied Compliance",
+      "city": "new-capital",
+      "sector": "professional",
+      "summary": "الامتثال التنظيمي والحوكمة وإدارة المخاطر ومكافحة غسل الأموال والتدريب.",
+      "keywords": "Governance Risk Compliance AML Training",
+      "source": "https://acc-co.com/consultancy/",
+      "scope": "نشاط المؤسسة وفق المصدر المسجل؛ لا يثبت تقديم الخدمة بالمكتب المحلي أو التشغيل أو استقبال الزوار."
+    },
+    {
+      "id": "NC-409",
+      "name": "Automation Egypt",
+      "city": "new-capital",
+      "sector": "engineering",
+      "summary": "الأتمتة الصناعية وحلول التحكم والقياس والخدمات الهندسية.",
+      "keywords": "Industrial Automation Engineering Control Systems",
+      "source": "https://www.automationegypt.com/",
+      "scope": "نشاط المؤسسة وفق المصدر المسجل؛ لا يثبت تقديم الخدمة بالمكتب المحلي أو التشغيل أو استقبال الزوار."
+    },
+    {
+      "id": "NC-338",
+      "name": "Capriole Developments",
+      "city": "new-capital",
+      "sector": "real-estate",
+      "summary": "التطوير العقاري المرتبط بمشروع LINX.",
+      "keywords": "Real Estate Development",
+      "source": "https://www.caprioledevelopments.com/about",
+      "scope": "نشاط المؤسسة وفق المصدر المسجل؛ لا يثبت تقديم الخدمة بالمكتب المحلي أو التشغيل أو استقبال الزوار."
+    },
+    {
+      "id": "NC-400",
+      "name": "Tatbeek",
+      "city": "new-capital",
+      "sector": "ict",
+      "summary": "حلول رقمية للمصانع وإنترنت الأشياء الصناعي ومتابعة الأداء والطاقة وتنفيذ Odoo ERP/MRP.",
+      "keywords": "ERP Odoo MRP Industrial IoT OEE",
+      "source": "https://www.tatbeek.com/erp",
+      "scope": "نشاط المؤسسة وفق المصدر المسجل؛ لا يثبت تقديم الخدمة بالمكتب المحلي أو التشغيل أو استقبال الزوار."
+    },
+    {
+      "id": "ALM-458",
+      "name": "AIU Technology Transfer Office",
+      "city": "new-alamein",
+      "sector": "education",
+      "summary": "نقل وتسويق التكنولوجيا والتعاون الصناعي والملكية الفكرية وتمويل الأبحاث.",
+      "keywords": "Technology Transfer Research Intellectual Property",
+      "source": "https://aiu.edu.eg/tico/",
+      "scope": "نشاط المؤسسة وفق المصدر المسجل؛ لا يثبت تقديم الخدمة بالمكتب المحلي أو التشغيل أو استقبال الزوار."
+    },
+    {
+      "id": "ALM-392",
+      "name": "ACIE",
+      "city": "new-alamein",
+      "sector": "education",
+      "summary": "أنشطة الاحتضان ودعم الشركات الناشئة وربط البحث العلمي بالصناعة والاستثمار.",
+      "keywords": "Incubation Entrepreneurship Research",
+      "source": "https://aiu.edu.eg/ACIE/about.html",
+      "scope": "نشاط المؤسسة وفق المصدر المسجل؛ لا يثبت تقديم الخدمة بالمكتب المحلي أو التشغيل أو استقبال الزوار."
+    },
+    {
+      "id": "NC-334",
+      "name": "Industry 4.0 Centre",
+      "city": "new-capital",
+      "sector": "ict",
+      "summary": "التوعية والتدريب والعروض التقنية للمصانع الذكية والرقمنة الصناعية.",
+      "keywords": "Industry 4.0 Industrial Automation Training",
+      "source": "https://itida.gov.eg/english/Programs/Siemens-Industry-4-Center-of-Excellency-CoE/Pages/default.aspx",
+      "scope": "نشاط المؤسسة وفق المصدر المسجل؛ لا يثبت تقديم الخدمة بالمكتب المحلي أو التشغيل أو استقبال الزوار."
+    },
+    {
+      "id": "NC-454",
+      "name": "EME Accelerator",
+      "city": "new-capital",
+      "sector": "ict",
+      "summary": "برنامج تسريع أعمال للإلكترونيات والأنظمة الذكية وDeepTech؛ لا يثبت فتح باب التقديم حاليًا.",
+      "keywords": "DeepTech Electronics Accelerator",
+      "source": "https://itida.gov.eg/English/Programs/eme-accelerator-deeptech-program/Pages/default.aspx",
+      "scope": "نشاط المؤسسة وفق المصدر المسجل؛ لا يثبت تقديم الخدمة بالمكتب المحلي أو التشغيل أو استقبال الزوار."
+    }
+  ]
+}
