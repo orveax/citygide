@@ -38,6 +38,10 @@ try {
   await page.goto(base+'/services.html');
   await page.waitForSelector('.service-group');
   assert.equal(await page.locator('#service-institutional').count(),0);
+  await page.goto(base+'/services.html?city=new-alamein&service=notary');
+  await page.waitForSelector('#service-notary .service-entity');
+  assert.ok(await page.locator('#service-notary a[href*="ALM-362"]').count());
+  assert.equal(await page.locator('#service-institutional').count(),0);
   await page.goto(base+'/buildings.html?id=NC-100');
   await page.waitForSelector('#building-NC-100');
   assert.equal(await page.locator('.building-associated__item').count(),3);

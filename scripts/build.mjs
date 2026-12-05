@@ -26,7 +26,7 @@ execFileSync(process.execPath, ['--test', '--test-concurrency=1',
   'scripts/service-pathways.test.mjs', 'scripts/building-relations.test.mjs',
   'scripts/measurement.test.mjs', 'scripts/ux-audit.test.mjs',
   'scripts/static-detail-routes.test.mjs', 'scripts/seo-release.test.mjs',
-  'scripts/search-launch.test.mjs', 'scripts/ui-components.test.mjs', 'scripts/experience-adapters.test.mjs', 'scripts/responsive-experiences.test.mjs', 'scripts/publication-boundary.test.mjs', 'scripts/shared-shell.test.mjs', 'scripts/unified-search.test.mjs', 'scripts/directory-integration.test.mjs', 'scripts/institutional-profile.test.mjs', 'scripts/building-context.test.mjs', 'scripts/geography-model.test.mjs'
+  'scripts/search-launch.test.mjs', 'scripts/ui-components.test.mjs', 'scripts/experience-adapters.test.mjs', 'scripts/responsive-experiences.test.mjs', 'scripts/publication-boundary.test.mjs', 'scripts/shared-shell.test.mjs', 'scripts/unified-search.test.mjs', 'scripts/directory-integration.test.mjs', 'scripts/institutional-profile.test.mjs', 'scripts/building-context.test.mjs', 'scripts/geography-model.test.mjs', 'scripts/service-model.test.mjs'
 ], { cwd: root, stdio: 'inherit' });
 const dataset = JSON.parse(readFileSync(join(root, 'data/published.json'), 'utf8'));
 const sourceExploration = JSON.parse(readFileSync(join(root, 'data/exploration.json'), 'utf8'));
@@ -111,7 +111,7 @@ writeFileSync(join(dist,'data','canonical-routes.json'),JSON.stringify(registry)
 cpSync(join(root,'scripts/publication-boundary.mjs'),join(dist,'scripts/publication-boundary.mjs'));
 cpSync(join(root, 'scripts/catalog.mjs'), join(dist, 'scripts/catalog.mjs'));
 cpSync(join(root, 'scripts/maps.mjs'), join(dist, 'scripts/maps.mjs'));
-for (const name of ['search-metadata.mjs','identity-crosswalk.mjs','alamein-search.mjs','service-pathways.mjs','services-page.mjs','building-relations.mjs','buildings-page.mjs','city-districts.mjs','geography-model.mjs','measurement.mjs']) cpSync(join(root, 'scripts', name), join(dist, 'scripts', name));
+for (const name of ['search-metadata.mjs','identity-crosswalk.mjs','alamein-search.mjs','service-pathways.mjs','services-page.mjs','service-model.mjs','building-relations.mjs','buildings-page.mjs','city-districts.mjs','geography-model.mjs','measurement.mjs']) cpSync(join(root, 'scripts', name), join(dist, 'scripts', name));
 for (const name of ['city-skyline.svg', 'financial-architecture.svg', 'civic-architecture.svg', 'city-skyline.webp', 'financial-illustration.webp', 'civic-illustration.webp']) {
   cpSync(join(root, 'assets', name), join(dist, 'assets', name));
 }
