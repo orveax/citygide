@@ -58,10 +58,14 @@ try {
 
     const list=create('div','service-entities');
     for(const place of entries){
+      const expectedPath='/'+(place.city==='new-alamein'?'alamein/'+encodeURIComponent(place.id)+'.html':'places/'+encodeURIComponent(place.slug)+'.html');
+      const path=registeredPath(registry,place.id);
+      if(path!==expectedPath)continue;
+      const detailHref=path+'?return='+encodeURIComponent(directoryReturnUrl({filters:{city:place.city||'new-capital'}}));
       const article=create('article','service-entity');
       const main=create('div','service-entity__main');
       main.append(create('span','service-entity__location',(place.city==='new-alamein'?'العلمين الجديدة':'العاصمة الإدارية')+' · '+(place.zone||'المنطقة قيد المراجعة')));
-      const h=create('h3');h.append(anchor(place.name_ar,registeredPath(registry,place.id)+'?return='+encodeURIComponent(directoryReturnUrl({filters:{city:place.city||'new-capital'}}))));main.append(h);
+      const h=create('h3');h.append(anchor(place.name_ar,detailHref));main.append(h);
       main.append(create('p','service-entity__scope',place.service_type||'نطاق الخدمة قيد التحديد بالمصدر'));
       const channels=channelContext(place);
       const info=create('div','cg-service-channels');
@@ -71,7 +75,7 @@ try {
       stamps.append(create('span','visit-status visit-status--'+(place.public_access==='Walk-in Confirmed'?'walkin':place.public_access==='By Appointment'?'appointment':'unknown'),visitStatusLabel(place)));
       main.append(stamps);
       const actions=create('div','service-entity__actions');
-      actions.append(anchor('تفاصيل الجهة وشروط الزيارة ←',registeredPath(registry,place.id)+'?return='+encodeURIComponent(directoryReturnUrl({filters:{city:place.city||'new-capital'}})),'service-entity__action'));
+      actions.append(anchor('تفاصيل الجهة وشروط الزيارة ←',detailHref,'service-entity__action'));
       if(safeExternalUrl(place.source_url)){const src=anchor('مصدر المعلومات',place.source_url,'service-entity__source');src.target='_blank';src.rel='noopener noreferrer';actions.append(src);}
       article.append(main,actions);list.append(article);
     }
