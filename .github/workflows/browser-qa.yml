@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -17,12 +17,14 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright@1.56.1 @axe-core/playwright@4.10.2 lighthouse@12.8.2
       - run: npx playwright install --with-deps chromium
       - run: node scripts/build.mjs
-      - run: |
+      - id: server
+        run: |
           python3 -m http.server 8000 --bind 127.0.0.1 --directory dist > /tmp/cityguide-http.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8000/ >/dev/null
       - run: node scripts/browser-acceptance.mjs
       - name: Lighthouse baseline (mobile lab)
-        if: always()
+        if: always() && steps.server.outcome == 'success'
         run: |
           mkdir -p qa-results
           npx lighthouse http://127.0.0.1:8000/directory.html --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility --output=json --output-path=qa-results/lighthouse.json --quiet
