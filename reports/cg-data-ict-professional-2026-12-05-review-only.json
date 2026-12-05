@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "mode": "review-only",
+  "as_of": "2026-12-05",
+  "source_of_truth": "Notion City Guide Master",
+  "production_write_authorized": false,
+  "counts": {
+    "notion_master": 465,
+    "notion_capital": 413,
+    "notion_alamein": 52,
+    "github_capital_snapshot": 411,
+    "github_alamein_snapshot": 65,
+    "alamein_mapped": 51,
+    "alamein_legacy_only": 14,
+    "founder_approved_snapshot": 2
+  },
+  "new_canonical_research_only": [
+    "NC-463",
+    "NC-464",
+    "NC-465"
+  ],
+  "existing_master_profiles_enriched_in_round": [
+    "NC-207",
+    "NC-264",
+    "NC-350",
+    "NC-353",
+    "NC-390",
+    "NC-409",
+    "NC-430"
+  ],
+  "gates": {
+    "new_records": "Research / Hold - Operations",
+    "new_human_approved_records": 0,
+    "new_visitor_directions": 0,
+    "new_visitor_hours": 0,
+    "new_public_access_confirmations": 0
+  },
+  "identity_review": {
+    "capital_new_not_synced": [
+      "NC-463",
+      "NC-465"
+    ],
+    "new_alamein_crosswalk_missing": [
+      "NC-464"
+    ],
+    "legacy_only_routes_to_preserve": 14,
+    "company_identity_separation": "NC-465 Jadeer ERP is not NC-87 JADEER Group developer"
+  },
+  "publication_candidate": {
+    "records_to_autopublish": [],
+    "fields_to_autopublish": [],
+    "requires_prior_approval": true
+  },
+  "blocks": [
+    "Current operator office and local visitor reception must be confirmed",
+    "Master release gate and parent-building governance must be accepted",
+    "New Alamein canonical/public crosswalk must be reviewed",
+    "Public JSON schema allowlist and published fingerprint gates must be upheld"
+  ],
+  "release_notes": "This is an aggregate and ID-only review report on a non-production branch; not a public data export and no change to production assets."
+}
