@@ -50,3 +50,5 @@ test('CG-MUX-06 is a discovery presentation, not editorial publication or access
   assert.equal(published.mode, 'production');
   assert.equal(serviceEntries([],SERVICE_PATHWAYS[0]).length,0);
 });
+
+test('approved-only snapshot is wired into the public service component and contains no research rows',()=>{const snapshot=JSON.parse(readFileSync(fileURLToPath(new URL('../data/institutional-services.json',import.meta.url)),'utf8'));assert.equal(snapshot.schema_version,'1.0');assert.ok(snapshot.services.every(s=>s.release_scope==='Human approved'));const ui=readFileSync(fileURLToPath(new URL('./services-page.mjs',import.meta.url)),'utf8');assert.match(ui,/releasedInstitutionalServices\(snapshot.services\)/);assert.match(ui,/data\/institutional-services.json/);});
