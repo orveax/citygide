@@ -11,10 +11,10 @@ const places=canonicalizePlaces(raw.places);
 test('CG-MUX-07 curated relationships map only documented buildings and real places',()=>{
   assert.equal(raw.mode,'exploration');
   assert.equal(approved.mode,'production');
-  assert.equal(BUILDING_RELATIONSHIPS.length,13);
+  assert.equal(BUILDING_RELATIONSHIPS.length,12);
   const groups=curatedBuildings(places);
   assert.equal(groups.length,BUILDING_RELATIONSHIPS.length);
-  assert.equal(groups.reduce((sum,g)=>sum+g.linked.length,0),15);
+  assert.equal(groups.reduce((sum,g)=>sum+g.linked.length,0),14);
   for (const g of groups) {
     assert.equal(g.building.kind,'Building');
     assert.ok(g.building.source_url);
@@ -72,3 +72,5 @@ test('CG-UX-08.2 Audaz is complex-level source evidence only',()=>{
   assert.equal(group.linked[0].public_access,'Unknown');
   assert.equal(group.linked[0].directions_url,'');
 });
+
+test('conflicted retail association is not exported',()=>assert.equal(buildingForPlace(places,'NC-114'),undefined));
