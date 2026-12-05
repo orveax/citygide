@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0",
+  "report_type": "CG-DATA-citywide-review-only",
+  "checked_at": "2026-12-05",
+  "source_of_truth": "Notion City Guide — Places & Organizations",
+  "production_write_authorized": false,
+  "prior_master_count": 465,
+  "master_count": 472,
+  "by_city": {
+    "New Administrative Capital": 419,
+    "New Alamein": 53
+  },
+  "added_canonical_research_records": [
+    {
+      "id": "NC-466",
+      "type": "District",
+      "city": "New Administrative Capital",
+      "name_en": "Downtown Commercial & Business District",
+      "source": "https://www.presidency.eg/ar/قسم-الأخبار/أخبار-رئاسية/الرئيس-عبد-الفتاح-السيسي-يتفقد-معرض-العاصمة-الادارية-الجديدة/",
+      "gate": "Info Only - No Directions"
+    },
+    {
+      "id": "NC-467",
+      "type": "District",
+      "city": "New Administrative Capital",
+      "name_en": "MU23 Commercial & Administrative Corridor",
+      "source": "https://www.caprioledevelopments.com/projects",
+      "gate": "Info Only - No Directions"
+    },
+    {
+      "id": "NC-468",
+      "type": "Building",
+      "city": "New Administrative Capital",
+      "name_en": "I Business Park Towers",
+      "source": "https://arqadevelopments.com/project/i-business-park-towers/",
+      "gate": "Hold - Operations"
+    },
+    {
+      "id": "NC-469",
+      "type": "Building",
+      "city": "New Administrative Capital",
+      "name_en": "LaFayette",
+      "source": "https://htg-eg.com/lafayette/",
+      "gate": "Hold - Operations"
+    },
+    {
+      "id": "NC-470",
+      "type": "Building",
+      "city": "New Administrative Capital",
+      "name_en": "Udora Mall",
+      "source": "https://htg-eg.com/udora/",
+      "gate": "Hold - Operations"
+    },
+    {
+      "id": "NC-471",
+      "type": "Building",
+      "city": "New Administrative Capital",
+      "name_en": "Village Walk",
+      "source": "https://htg-eg.com/village-walk/",
+      "gate": "Hold - Operations"
+    },
+    {
+      "id": "NC-472",
+      "type": "Building",
+      "city": "New Alamein",
+      "name_en": "La Centerra",
+      "source": "https://edgestonerei.com/property-management/",
+      "gate": "Hold - Operations"
+    }
+  ],
+  "existing_profiles_enriched": [
+    "NC-343",
+    "NC-461",
+    "NC-419",
+    "NC-424",
+    "NC-338",
+    "NC-327"
+  ],
+  "filled_fields_after_round": {
+    "website": 147,
+    "phone": 79,
+    "email": 72,
+    "linkedin": 5,
+    "facebook": 1,
+    "instagram": 2,
+    "official_whatsapp": 1,
+    "business_profile": 36,
+    "business_sector": 36,
+    "operator_developer": 10,
+    "evidence_based_editorial_review": 13
+  },
+  "new_publication_approvals": 0,
+  "new_public_directions": 0,
+  "public_JSON_update": false,
+  "unresolved": [
+    "operating tenant verification",
+    "exact geospatial boundaries",
+    "direct office/reception contacts",
+    "seasonal North Square tenant roster",
+    "La Centerra precise district",
+    "public data allowlist and canonical cross-city mappings"
+  ],
+  "next_action": "Update only staging/reviewed public-field candidates after data-steward reconciliation; preserve founder release gates and main deployment."
+}
