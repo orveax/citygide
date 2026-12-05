@@ -28,3 +28,41 @@
 .cg-profile--relationship .cg-section--related{border:1px solid var(--line);border-radius:var(--radius-md);padding:var(--space-4)}
 .cg-empty{color:var(--text-secondary);font-size:14px}
 @media(max-width:560px){.cg-entity,.cg-profile{padding:var(--space-4)}.cg-profile{gap:var(--space-4)}.cg-facts{grid-template-columns:1fr}}
+
+/* CG-UX-00G: scoped responsive layout; no global shell or existing page overrides. */
+.cg-experience{--cg-columns:4;--cg-gap:16px;--cg-inset:16px;inline-size:min(100%,1200px);margin-inline:auto;padding-inline:var(--cg-inset);min-inline-size:0;font:400 clamp(14px,1.2vw,16px)/1.8 var(--font-ar);color:var(--ink)}
+.cg-experience[dir=ltr]{font-family:var(--font-en);line-height:1.65}
+.cg-experience,.cg-experience *,.cg-filter-disclosure,.cg-filter-disclosure *{box-sizing:border-box}
+.cg-experience h2,.cg-experience h3{overflow-wrap:anywhere}
+.cg-experience h2{font-size:clamp(28px,4vw,44px);line-height:1.45}
+.cg-discovery{display:grid;grid-template-columns:repeat(var(--cg-columns),minmax(0,1fr));gap:var(--cg-gap)}
+.cg-discovery__head,.cg-results{grid-column:1/-1;min-inline-size:0}
+.cg-discovery__head h2{margin:0}.cg-discovery__head p{margin-block:8px;color:var(--text-secondary)}
+.cg-results{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--cg-gap);align-items:start}
+.cg-results>*{min-inline-size:0}
+.cg-detail .cg-profile{display:grid;grid-template-columns:repeat(var(--cg-columns),minmax(0,1fr));gap:var(--cg-gap)}
+.cg-detail .cg-profile>*{grid-column:1/-1;min-inline-size:0}
+.cg-experience .cg-action{max-inline-size:100%;min-block-size:44px;text-align:center;white-space:normal}
+.cg-experience .cg-section a,.cg-experience .cg-evidence a{display:inline-flex;align-items:center;min-block-size:44px;overflow-wrap:anywhere}
+.cg-filter-disclosure{border:1px solid var(--line);border-radius:var(--radius-md);padding:12px;min-inline-size:0}
+.cg-filter-disclosure summary{min-block-size:44px;cursor:pointer;font-weight:600;padding-block:8px;overflow-wrap:anywhere}
+.cg-filter-fields{display:grid;gap:12px;min-inline-size:0}
+.cg-filter-fields :is(input,select,button){max-inline-size:100%;min-block-size:44px;font:inherit}
+.cg-filter-disclosure summary:focus-visible,.cg-filter-fields :is(input,select,button):focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
+.cg-experience .cg-status{max-inline-size:100%;white-space:normal}
+.cg-experience .cg-profile__head p{max-inline-size:75ch}
+@media(min-width:768px){
+ .cg-experience{--cg-columns:8;--cg-gap:20px;--cg-inset:24px}
+ .cg-results--gallery,.cg-results--tasks,.cg-results--taxonomy,.cg-results--editorial{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cg-detail--corporate .cg-section--capabilities,.cg-detail--corporate .cg-section--offices,.cg-detail--government .cg-section--units,.cg-detail--government .cg-section--services,.cg-detail--finance .cg-section--network,.cg-detail--finance .cg-section--services{grid-column:span 4}
+}
+@media(min-width:1024px){
+ .cg-experience{--cg-columns:12;--cg-gap:24px;--cg-inset:28px}
+ .cg-results--gallery,.cg-results--tasks,.cg-results--taxonomy{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .cg-results--grouped{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cg-detail--corporate .cg-section--capabilities,.cg-detail--government .cg-section--units,.cg-detail--finance .cg-section--network{grid-column:span 8}
+ .cg-detail--corporate .cg-section--offices,.cg-detail--government .cg-section--services,.cg-detail--finance .cg-section--services{grid-column:span 4}
+ .cg-detail--city .cg-section--institutions,.cg-detail--city .cg-section--sectors,.cg-detail--district .cg-section--buildings,.cg-detail--district .cg-section--institutions,.cg-detail--sector .cg-section--capabilities,.cg-detail--sector .cg-section--organizations{grid-column:span 6}
+}
+@media(max-width:767px){.cg-experience .cg-profile,.cg-experience .cg-entity{padding:16px}.cg-experience .cg-facts{grid-template-columns:minmax(0,1fr)}.cg-experience .cg-action{justify-self:stretch}}
+@media(prefers-reduced-motion:reduce){.cg-experience *,.cg-filter-disclosure *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

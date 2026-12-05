@@ -21,7 +21,7 @@ execFileSync(process.execPath, ['--test', '--test-concurrency=1',
   'scripts/service-pathways.test.mjs', 'scripts/building-relations.test.mjs',
   'scripts/measurement.test.mjs', 'scripts/ux-audit.test.mjs',
   'scripts/static-detail-routes.test.mjs', 'scripts/seo-release.test.mjs',
-  'scripts/search-launch.test.mjs', 'scripts/ui-components.test.mjs', 'scripts/experience-adapters.test.mjs'
+  'scripts/search-launch.test.mjs', 'scripts/ui-components.test.mjs', 'scripts/experience-adapters.test.mjs', 'scripts/responsive-experiences.test.mjs'
 ], { cwd: root, stdio: 'inherit' });
 const dataset = JSON.parse(readFileSync(join(root, 'data/published.json'), 'utf8'));
 const exploration = JSON.parse(readFileSync(join(root, 'data/exploration.json'), 'utf8'));
@@ -48,6 +48,7 @@ mkdirSync(join(dist, 'styles'), { recursive: true });
 cpSync(join(root, 'styles/components.css'), join(dist, 'styles/components.css'));
 cpSync(join(root, 'scripts/ui-components.mjs'), join(dist, 'scripts/ui-components.mjs'));
 cpSync(join(root, 'scripts/experience-adapters.mjs'), join(dist, 'scripts/experience-adapters.mjs'));
+cpSync(join(root, 'scripts/responsive-experiences.mjs'), join(dist, 'scripts/responsive-experiences.mjs'));
 for (const name of ['place.html', 'alamein.html', 'directory.html', 'services.html', 'buildings.html', 'districts.html', 'about.html', 'contact.html', 'terms.html', 'privacy.html', 'styles.css', '404.html']) cpSync(join(root, name), join(dist, name));
 cpSync(join(root, 'index.html'), join(dist, 'index.html'));
 // Founder-authorized exploration is now the default visitor journey on both
