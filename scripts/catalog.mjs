@@ -157,33 +157,43 @@ export function paginatePlaces(places, requestedPage = 1, pageSize = 12) {
   };
 }
 
-export function filterPlaces(places, filters = {}) {
+const arabicCollator = new Intl.Collator('ar');
+
+function matchingPlaces(places, filters = {}) {
   // This dataset is explicitly scoped to the New Administrative Capital.
   // A future city requires its own approved dataset; address text is not a city classifier.
   if (filters.city && !DIRECTORY_CITIES.has(filters.city)) return [];
   const query = normalize(filters.q || '');
   const tokens = query.split(' ').filter(Boolean);
-  const filtered = places.filter(place => {
+  return places.filter(place => {
     if (filters.city && (place.city || 'new-capital') !== filters.city) return false;
     if (filters.zone && place.zone !== filters.zone) return false;
     if (filters.kind && place.kind !== filters.kind) return false;
     if (filters.purpose && placePurpose(place) !== filters.purpose) return false;
+    if (!tokens.length) return true;
     const searchText = normalize([
       place.name_ar, place.name_en, place.address, place.building_code, place.zone, place.id, place.canonical_id,
       place.service_type, ...(place.aliases || [])
     ].join(' '));
     return tokens.every(token => searchText.includes(token));
   });
-  return filtered.sort((a, b) => {
-    if (filters.sort === 'relevance') {
-      const score = relevanceScore(b, query) - relevanceScore(a, query);
+}
+
+export function filterPlaces(places, filters = {}) {
+  const filtered = matchingPlaces(places, filters);
+  const query = normalize(filters.q || '');
+  // Compute each score once, not on every comparator invocation.
+  const scores = filters.sort === 'relevance' ? new Map(filtered.map(p => [p, relevanceScore(p, query)])) : null;
+  return filtered.sort((a,b) => {
+    if (scores) {
+      const score = scores.get(b) - scores.get(a);
       if (score) return score;
     }
     if (filters.sort === 'recent') {
       const newest = String(b.last_checked||'').localeCompare(String(a.last_checked||''));
       if (newest) return newest;
     }
-    return a.name_ar.localeCompare(b.name_ar, 'ar');
+    return arabicCollator.compare(a.name_ar,b.name_ar);
   });
 }
 
@@ -192,7 +202,7 @@ export function filterPlaces(places, filters = {}) {
 export function searchSuggestions(places, filters = {}, limit = 8) {
   const query = normalize(filters.q || '');
   if (query.length < 2) return [];
-  const scoped = filterPlaces(places, { ...filters, q: '', sort: 'relevance' });
+  const scoped = matchingPlaces(places, { ...filters, q: '' });
   const matches = scoped.filter(place => {
     const name = normalize(place.name_ar);
     const english = normalize(place.name_en);
@@ -224,7 +234,7 @@ export function searchSuggestions(places, filters = {}, limit = 8) {
 // without losing their active query or other filters.
 export function facetCounts(places, filters = {}, field) {
   if (!['zone', 'kind', 'purpose'].includes(field)) throw new Error('Unsupported directory facet');
-  const scoped = filterPlaces(places, { ...filters, [field]: '' });
+  const scoped = matchingPlaces(places, { ...filters, [field]: '' });
   const counts = { '': scoped.length };
   for (const place of scoped) {
     const key = field === 'purpose' ? placePurpose(place) : place[field];
