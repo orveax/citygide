@@ -169,6 +169,8 @@ test('CG-MUX-09 safe deep links preserve city and district without unapproved ci
   assert.match(url,/city=new-capital/);
   assert.match(url,/zone=Financial\+District/);
   assert.equal(safeDirectoryReturnUrl(url,{exploration:true}),url);
-  assert.equal(directoryReturnUrl({filters:{city:'new-alamein'}}),'directory.html#results');
-  assert.equal(safeDirectoryReturnUrl('directory.html?city=new-alamein&zone=Government+District',{exploration:true}),'directory.html?zone=Government+District#results');
+  assert.equal(directoryReturnUrl({filters:{city:'new-alamein'}}),'directory.html?city=new-alamein#results');
+  assert.equal(safeDirectoryReturnUrl('directory.html?city=new-alamein&zone=Government+District',{exploration:true}),'directory.html?city=new-alamein&zone=Government+District#results');
 });
+
+test('multi-city scope isolates explicit city and defaults legacy capital rows',()=>{const alm={...places[0],id:'ALM-001',city:'new-alamein',zone:'ALM — Heritage City'};assert.deepEqual(filterPlaces([...places,alm],{city:'new-alamein'}),[alm]);assert.equal(filterPlaces([...places,alm],{city:'new-capital'}).length,places.length);assert.match(directoryReturnUrl({filters:{city:'new-alamein',zone:alm.zone}}),/city=new-alamein/);});

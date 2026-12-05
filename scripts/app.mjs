@@ -11,8 +11,8 @@ const detailHref = exploration ? 'places/' : 'place.html?slug=';
 const PAGE_SIZE = 12;
 let currentPage = 1;
 
-const ZONES = { 'Government District': 'الحي الحكومي', 'Financial District': 'حي المال والأعمال', Other: 'المنطقة قيد التحقق' };
-const KINDS = { Government: 'وزارة', Authority: 'هيئة أو جهة', Bank: 'بنك', Company: 'شركة', Building: 'مبنى', District: 'حي' };
+const ZONES = { 'Government District': 'الحي الحكومي', 'Financial District': 'حي المال والأعمال', Other: 'المنطقة قيد التحقق', CBD:'منطقة الأعمال المركزية', MU23:'MU23', Downtown:'الداون تاون', 'Knowledge City':'مدينة المعرفة','Diplomatic District':'الحي الدبلوماسي', ...Object.fromEntries(Array.from({length:8},(_,i)=>['R'+(i+1),'الحي السكني R'+(i+1)])) };
+const KINDS = { Government: 'وزارة', Authority: 'هيئة أو جهة', Bank: 'بنك', Company: 'شركة', Building: 'مبنى', District: 'حي', Service:'خدمة', 'Business Centre':'مركز أعمال', School:'مدرسة', University:'جامعة' };
 const KIND_GLYPHS = { Government: '▥', Authority: '◈', Bank: '▤', Company: '▣', Building: '⌂', District: '⌖' };
 const ROLES = { 'Administrative HQ': 'مقر إداري', 'Public Service Point': 'نقطة خدمة للجمهور', Facility: 'مبنى أو منشأة', District: 'حي', Unknown: 'صفة الموقع قيد التحقق' };
 const PURPOSE_LABELS = { 'bank-branch':'فرع بنك', 'bank-atm':'ماكينة ATM', 'bank-hq':'مقر إداري لبنك', 'public-counter':'نقطة خدمة حكومية', 'admin-hq':'مقر إداري', facility:'مبنى أو منشأة' };
@@ -23,7 +23,7 @@ const PRECISIONS = {
   'Entrance Confirmed': 'المدخل مؤكد',
   'Pin Verified': 'نقطة الوصول مؤكدة'
 };
-const labelZone = zone => ZONES[zone] || 'منطقة أخرى';
+const labelZone = zone => ZONES[zone] || zone || 'منطقة أخرى';
 const labelKind = kind => KINDS[kind] || 'جهة';
 const labelRole = role => ROLES[role] || role;
 const setText = (id, value, fallback = 'غير مؤكد') => { if ($(id)) $(id).textContent = value || fallback; };
@@ -59,7 +59,10 @@ async function loadPlaces() {
   if (payload.mode !== requiredMode || !Array.isArray(payload.places)) throw new Error('Unexpected dataset mode');
   const allowed = exploration ? new Set(['Research', 'Source Confirmed', 'Contact Verified', 'Published']) : preview ? new Set(['Source Confirmed', 'Contact Verified', 'Published']) : new Set(['Published']);
   if (!payload.places.every(place => allowed.has(place.verification))) throw new Error('Record passed the publishing gate without approval');
-  return payload.places;
+  if (!exploration || document.body.matches('[data-page="detail"]')) return payload.places;
+  const sources = await Promise.all(['data/alamein-01.json','data/alamein-02.json'].map(async path=>{const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error('Alamein catalogue unavailable');return r.json();}));
+  const kinds={'Government Service':'Government','Commercial Facility':'Building','Property Asset':'Building','Healthcare Facility':'Service','Bank Branch':'Bank','Bank ATM':'Bank','Education':'University'};
+  return [...payload.places,...sources.flat().filter(p=>/^ALM-\d{3}$/.test(p.id)&&/^https:\/\//.test(p.source_url)).map(p=>({id:p.id,slug:p.id.toLowerCase(),city:'new-alamein',name_ar:p.name,name_en:'',aliases:[],kind:kinds[p.category]||(['Government','Authority','Bank','Company','Building','District','Service','Business Centre','School','University'].includes(p.category)?p.category:'Service'),role:'Unknown',zone:p.area?.startsWith('ALM — ')?p.area:'ALM — '+(p.area||'Other'),address:p.address||'غير مؤكد',address_precision:'District Only',service_type:'',service_availability:'Unknown',public_access:'Unknown',visitor_hours:'',office_hours:'',phone:'',email:'',source_url:p.source_url,last_checked:p.checked||'',verification:'Research',directions_url:'',verified_entrance:false}))];
 }
 
 function emptyState(places, filters) {
@@ -106,7 +109,7 @@ function placeCard(place) {
   // Decorative glyphs are not building photographs or verified entrance imagery.
   const kindClass = KINDS[place.kind] ? place.kind.toLowerCase() : 'other';
   const card = element('article', 'place-card place-card--' + kindClass);
-  const cardHref = exploration
+  const cardHref = place.city === 'new-alamein' ? 'alamein/'+encodeURIComponent(place.id)+'.html?return='+encodeURIComponent(currentDirectoryReturnUrl()) : exploration
     ? detailHref + encodeURIComponent(place.slug) + '.html?return=' + encodeURIComponent(currentDirectoryReturnUrl())
     : detailHref + encodeURIComponent(place.slug) + '&return=' + encodeURIComponent(currentDirectoryReturnUrl());
   const identity = element('div', 'place-card__image');
@@ -121,7 +124,7 @@ function placeCard(place) {
 
   const body = element('div', 'place-card__body');
   const location = element('div', 'place-card__location');
-  location.append(element('span', 'place-card__eyebrow', labelZone(place.zone)));
+  location.append(element('span', 'place-card__eyebrow', (place.city==='new-alamein'?'العلمين الجديدة · ':'العاصمة الإدارية · ')+labelZone(place.zone)));
   const purpose = placePurpose(place);
   location.append(element('span', 'place-card__purpose', PURPOSE_LABELS[purpose] || labelRole(place.role)));
 
@@ -218,7 +221,7 @@ function renderFacets(places, filters) {
 
   const shortcuts = $('districtShortcuts');
   shortcuts.replaceChildren(element('span', 'district-shortcuts__label', 'تصفح حسب المنطقة'));
-  for (const zone of ['', 'Government District', 'Financial District', 'Other']) {
+  for (const zone of ['', ...Object.keys(zones).filter(z=>z && zones[z]>0).sort((a,b)=>zones[b]-zones[a]).slice(0,8)]) {
     const selected = filters.zone === zone;
     const button = element('button', 'district-shortcuts__button' + (selected ? ' is-active' : ''));
     button.type = 'button';
@@ -294,7 +297,7 @@ function renderDirectory(places, { resetPage = false } = {}) {
   currentPage = pageData.page;
   setText('count', String(results.length), '0');
   setText('filterResultCount', String(results.length), '0');
-  setText('activeCityLabel', 'العاصمة الإدارية الجديدة — سجلات هذه المدينة فقط');
+  setText('activeCityLabel', filters.city==='new-alamein'?'العلمين الجديدة':filters.city==='new-capital'?'العاصمة الإدارية الجديدة':'جميع المدن');
   setText('resultsDescription', home ? `سجلًا في الدليل — نعرض ${Math.min(results.length, 6)} نماذج منها` : exploration ? 'نتيجة استكشافية — حالات المصدر والزيارة منفصلة' : preview ? 'نتيجة للمعاينة الداخلية، غير معتمدة للنشر' : 'مكان معتمد للنشر');
   const target = $('cards'); target.replaceChildren();
   target.setAttribute('aria-label', results.length ? 'نتائج دليل الجهات' : 'لا توجد نتائج مطابقة');
@@ -333,6 +336,7 @@ function setupSearchSuggestions(places) {
   const refresh = () => {
     const candidates = searchSuggestions(places, {
       q: input.value,
+      city: $('city')?.value || '',
       zone: $('zone')?.value || '',
       kind: $('kind')?.value || ''
     });
@@ -345,6 +349,7 @@ function setupSearchSuggestions(places) {
   input.addEventListener('input', refresh);
   input.addEventListener('focus', refresh);
   $('zone')?.addEventListener('change', refresh);
+  $('city')?.addEventListener('change', refresh);
   $('kind')?.addEventListener('change', refresh);
   refresh();
 }
@@ -355,6 +360,8 @@ function setupDirectory(places) {
     filters: { q: $('q').value, city: $('city')?.value || '', kind: $('kind').value, zone: $('zone').value, purpose: $('purpose')?.value || '', sort: $('sort').value, view: document.body.dataset.view }
   });
   const params = new URLSearchParams(location.search);
+  if ($('city') && !exploration) { $('city').value='new-capital'; $('city').disabled=true; }
+  for(const field of ['zone','kind']) {const select=$(field);if(!select)continue;const values=[...new Set(places.map(p=>p[field]).filter(Boolean))].sort();for(const value of values)if(![...select.options].some(o=>o.value===value)){const option=element('option','',field==='zone'?labelZone(value):labelKind(value));option.value=value;select.append(option);}}
   for (const field of ['q', 'city', 'kind', 'zone', 'purpose', 'sort']) {
     const value = params.get(field);
     if (!$(field)) continue;
@@ -375,6 +382,7 @@ function setupDirectory(places) {
     if(region) {region.setAttribute('tabindex','-1');region.focus({preventScroll:true});region.scrollIntoView({behavior:'smooth',block:'start'});}
   });
   for (const field of ['q', 'city', 'kind', 'zone', 'purpose', 'sort']) if ($(field)) $(field).addEventListener(field === 'q' ? 'input' : 'change', () => {
+    if(field==='city') $('zone').value='';
     if(field !== 'q') emitMeasurement('filter_changed',{context:home?'home':exploration?'directory':'approved'});
     renderDirectory(places, { resetPage: true });
   });

@@ -11,5 +11,5 @@ test('CG-MUX-10 identifies structural navigation and accessibility mistakes',()=
  assert.ok(auditPage(base.replace('<h1>','<img src="x.png"><h1>'),'index.html').some(x=>x.includes('alt')));
 });
 test('CG-MUX-10 prevents linking to unavailable New Alamein listings',()=>{
- assert.ok(auditPage(base+'<a href="directory.html?city=new-alamein">open</a>','districts.html').some(x=>x.includes('research-only')));
+ assert.deepEqual(auditPage(base+'<a href="directory.html?city=new-alamein">open</a>','districts.html'),[]);
 });

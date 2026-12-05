@@ -55,9 +55,10 @@ const VISIT_LABELS = {
 export const sourceStatusLabel = place => SOURCE_LABELS[place?.verification] || 'حالة المصدر غير محددة';
 export const visitStatusLabel = place => VISIT_LABELS[place?.public_access] || VISIT_LABELS.Unknown;
 
-const DIRECTORY_CITIES = new Set(['new-capital']);
-const DIRECTORY_ZONES = new Set(['Government District', 'Financial District', 'Other']);
-const DIRECTORY_KINDS = new Set(['Government', 'Authority', 'Bank', 'Company', 'Building', 'District']);
+const DIRECTORY_CITIES = new Set(['new-capital','new-alamein']);
+const DIRECTORY_ZONES = new Set(['Government District','Financial District','Other','CBD','MU23','Downtown','Knowledge City','Diplomatic District','Arts & Culture City','Sports City','Green River / Central Parks','Academic City X01','Planned X Sectors','Planned P Sectors',...Array.from({length:8},(_,i)=>'R'+(i+1))]);
+const validZone = v => DIRECTORY_ZONES.has(v) || /^ALM — [\p{L}\p{N} /&-]{1,80}$/u.test(v);
+const DIRECTORY_KINDS = new Set(['Government', 'Authority', 'Bank', 'Company', 'Building', 'District','Service','Business Centre','School','University']);
 const DIRECTORY_PURPOSES = new Set(['bank-branch','bank-atm','bank-hq','public-counter','admin-hq','facility']);
 const DIRECTORY_SORTS = new Set(['relevance', 'name', 'recent']);
 const DIRECTORY_VIEWS = new Set(['grid', 'list']);
@@ -70,7 +71,7 @@ export function directoryReturnUrl({ target = 'directory.html', filters = {}, pa
   const query = String(filters.q || '').trim().slice(0, 120);
   if (query) params.set('q', query);
   if (DIRECTORY_CITIES.has(filters.city)) params.set('city', filters.city);
-  if (DIRECTORY_ZONES.has(filters.zone)) params.set('zone', filters.zone);
+  if (validZone(filters.zone)) params.set('zone', filters.zone);
   if (DIRECTORY_KINDS.has(filters.kind)) params.set('kind', filters.kind);
   if (DIRECTORY_PURPOSES.has(filters.purpose)) params.set('purpose', filters.purpose);
   if (DIRECTORY_SORTS.has(filters.sort) && filters.sort !== 'relevance') params.set('sort', filters.sort);
@@ -163,6 +164,7 @@ export function filterPlaces(places, filters = {}) {
   const query = normalize(filters.q || '');
   const tokens = query.split(' ').filter(Boolean);
   const filtered = places.filter(place => {
+    if (filters.city && (place.city || 'new-capital') !== filters.city) return false;
     if (filters.zone && place.zone !== filters.zone) return false;
     if (filters.kind && place.kind !== filters.kind) return false;
     if (filters.purpose && placePurpose(place) !== filters.purpose) return false;
