@@ -1,148 +1,234 @@
-// Search-only additive metadata from Notion master, 2026-12-05. No publication or access fields.
+// Additive source-derived search aliases only; no visitor permissions.
 export const SEARCH_METADATA = Object.freeze({
   "NC-2": {
     "aliases": [
-      "وزارة التخطيط, Ministry of Planning, MPED"
+      "وزارة التخطيط",
+      "Ministry of Planning",
+      "MPED"
     ]
   },
   "NC-3": {
     "aliases": [
-      "وزارة المالية المصرية, MOF Egypt, Finance Ministry New Capital"
+      "وزارة المالية المصرية",
+      "MOF Egypt",
+      "Finance Ministry New Capital"
     ]
   },
   "NC-4": {
     "aliases": [
-      "وزارة الإسكان, MHUC, الإسكان العاصمة"
+      "وزارة الإسكان",
+      "MHUC",
+      "الإسكان العاصمة"
     ]
   },
   "NC-5": {
     "aliases": [
-      "وزارة شؤون المجالس النيابية, شؤون المجالس, Parliamentary Affairs"
+      "وزارة شؤون المجالس النيابية",
+      "شؤون المجالس",
+      "Parliamentary Affairs"
     ]
   },
   "NC-6": {
     "aliases": [
-      "البنك المركزي, CBE, Central Bank Egypt new capital"
+      "البنك المركزي",
+      "CBE",
+      "Central Bank Egypt new capital"
     ]
   },
   "NC-7": {
     "aliases": [
-      "مصلحة الضرائب, ETA, رئاسة الضرائب العاصمة"
+      "مصلحة الضرائب",
+      "ETA",
+      "رئاسة الضرائب العاصمة"
     ]
   },
   "NC-9": {
     "aliases": [
-      "وزارة السياحة, الآثار, MOTA Egypt"
+      "وزارة السياحة",
+      "الآثار",
+      "MOTA Egypt"
     ]
   },
   "NC-12": {
     "aliases": [
-      "إنزيو, Inizio Tower, Zaytoun Developments Inizio"
+      "إنزيو",
+      "Inizio Tower",
+      "Zaytoun Developments Inizio"
     ]
   },
   "NC-15": {
     "aliases": [
-      "تصديقات الخارجية, مكتب تصديقات العاصمة, MFA attestation"
+      "تصديقات الخارجية",
+      "مكتب تصديقات العاصمة",
+      "MFA attestation"
     ]
   },
   "NC-16": {
     "aliases": [
-      "وزارة الزراعة, MOA Egypt, الزراعة العاصمة"
+      "وزارة الزراعة",
+      "MOA Egypt",
+      "الزراعة العاصمة"
     ]
   },
   "NC-17": {
     "aliases": [
-      "التنمية المحلية, MLD Egypt, وزارة التنمية المحلية العاصمة, وزارة التنمية المحلية"
+      "التنمية المحلية",
+      "MLD Egypt",
+      "وزارة التنمية المحلية العاصمة",
+      "وزارة التنمية المحلية"
     ]
   },
   "NC-32": {
     "aliases": [
-      "وزارة الاتصالات, MCIT, Ministry of ICT Egypt"
+      "وزارة الاتصالات",
+      "MCIT",
+      "Ministry of ICT Egypt"
     ]
   },
   "NC-38": {
     "aliases": [
-      "شركة العاصمة, ACUD, العاصمة الإدارية للتنمية العمرانية, Administrative Capital for Urban Development"
+      "شركة العاصمة",
+      "ACUD",
+      "العاصمة الإدارية للتنمية العمرانية",
+      "Administrative Capital for Urban Development"
     ]
   },
   "NC-39": {
     "aliases": [
-      "وزارة الخارجية, Ministry of Foreign Affairs"
+      "وزارة الخارجية",
+      "Ministry of Foreign Affairs"
     ]
   },
   "NC-64": {
     "aliases": [
-      "ORVEAX, Orvex, Orbiz, أورفيكس, أورڤيكس"
+      "ORVEAX",
+      "Orvex",
+      "Orbiz",
+      "أورفيكس",
+      "أورڤيكس"
     ]
   },
   "NC-65": {
     "aliases": [
-      "Regus, Sixty Walk, سيكستي ووك, مساحات عمل, coworking"
+      "Regus",
+      "Sixty Walk",
+      "سيكستي ووك",
+      "مساحات عمل",
+      "coworking"
     ]
   },
   "NC-66": {
     "aliases": [
-      "Regus, Financial Hub, ريجس, فاينانشال هب"
+      "Regus",
+      "Financial Hub",
+      "ريجس",
+      "فاينانشال هب"
     ]
   },
   "NC-67": {
     "aliases": [
-      "Carrefour, Carrefour Market, Sixty Walk 2, كارفور"
+      "Carrefour",
+      "Carrefour Market",
+      "Sixty Walk 2",
+      "كارفور"
     ]
   },
   "NC-68": {
     "aliases": [
-      "IC Group, The Office, آي سي جروب, ذا أوفيس"
+      "IC Group",
+      "The Office",
+      "آي سي جروب",
+      "ذا أوفيس"
     ]
   },
   "NC-69": {
     "aliases": [
-      "Al Borouj, Sixty Walk One, Sixty Walk Two, البروج مصر"
+      "Al Borouj",
+      "Sixty Walk One",
+      "Sixty Walk Two",
+      "البروج مصر"
     ]
   },
   "NC-70": {
     "aliases": [
-      "Modad, Sector Business Park, Sector New Capital, موداد, سيكتور"
+      "Modad",
+      "Sector Business Park",
+      "Sector New Capital",
+      "موداد",
+      "سيكتور"
     ]
   },
   "NC-71": {
     "aliases": [
-      "SUD, Safwa Urban Development, Financial Hub, الصفوة للتطوير"
+      "SUD",
+      "Safwa Urban Development",
+      "Financial Hub",
+      "الصفوة للتطوير"
     ]
   },
   "NC-72": {
     "aliases": [
-      "AFM, Dorra, Financial Hub, إيه إف إم, مجموعة درة"
+      "AFM",
+      "Dorra",
+      "Financial Hub",
+      "إيه إف إم",
+      "مجموعة درة"
     ]
   },
   "NC-73": {
     "aliases": [
-      "VOW Developments, SOLAS, فاو, ڤاو, سولاس"
+      "VOW Developments",
+      "SOLAS",
+      "فاو",
+      "ڤاو",
+      "سولاس"
     ]
   },
   "NC-74": {
     "aliases": [
-      "CodeCruze, Code Cruze, Audaz, B7-04, كود كروز"
+      "CodeCruze",
+      "Code Cruze",
+      "Audaz",
+      "B7-04",
+      "كود كروز"
     ]
   },
   "NC-75": {
     "aliases": [
-      "HOECHST-Eg, HOECHST, Hoechst Pharmaceuticals, Audaz, B2-18, هوخست, هوشت"
+      "HOECHST-Eg",
+      "HOECHST",
+      "Hoechst Pharmaceuticals",
+      "Audaz",
+      "B2-18",
+      "هوخست",
+      "هوشت"
     ]
   },
   "NC-76": {
     "aliases": [
-      "Al-Wahaj Trading, Al Wahaj, الوهاج, مكتب القاهرة, Cairo MENA"
+      "Al-Wahaj Trading",
+      "Al Wahaj",
+      "الوهاج",
+      "مكتب القاهرة",
+      "Cairo MENA"
     ]
   },
   "NC-77": {
     "aliases": [
-      "Deluge Pharm, Deluge Pharma, A4-31, ديلوج, ديلوج فارما"
+      "Deluge Pharm",
+      "Deluge Pharma",
+      "A4-31",
+      "ديلوج",
+      "ديلوج فارما"
     ]
   },
   "NC-78": {
     "aliases": [
-      "Volt Misr, Volt Egypt, A5-09, Audaz Tower A, فولت مصر"
+      "Volt Misr",
+      "Volt Egypt",
+      "A5-09",
+      "Audaz Tower A",
+      "فولت مصر"
     ]
   },
   "NC-268": {
