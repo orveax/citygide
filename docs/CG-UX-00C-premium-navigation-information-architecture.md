@@ -1,0 +1,68 @@
+# CG-UX-00C — Premium Navigation & Information Architecture
+Date: 2026-12-05 | Specification only | main only; no new branches.
+Parents: CG-UX-00A and CG-UX-00B. Preserve existing brand, free-first business/government scope, public evidence gates and static build. No new live routes, redirects, UI, data or indexing approval in this phase.
+
+## 1. Audited current baseline
+index.html and directory.html duplicate desktop and mobile navigation markup; home links to directory, services, buildings, districts and about. scripts/catalog.mjs already implements Arabic normalization, aliases, service-intent ranking, searchSuggestions, facetCounts, canonicalizePlaces, resolveCanonicalPlace, directoryReturnUrl and safeDirectoryReturnUrl. Existing return targets are directory.html, approved.html and index.html; approved and exploratory modes cannot be crossed through untrusted return parameters. Query is capped at 120 characters; return at 500; page at 10000. app.mjs currently updates browser history and restores query parameters, and uses static NC slug or ALM ID routes. scripts/static-detail-routes.mjs uses one template for both cities. scripts/identity-crosswalk.mjs maps explicit NC/ALM identities and legacy-only exceptions. scripts/build.mjs produces explore.html, approved.html and explore-place.html plus existing routes. scripts/search-launch.mjs controls indexing independently and currently limits approved indexed detail paths to places/<slug>.html. This is a code audit, not an exhaustive live route/browser test.
+
+## 2. Global navigation and menu ownership
+Logo -> homepage. Primary destinations (Arabic first, English labels secondary):
+- Discover / استكشف: universal search and all entities, buildings, contextual relationships.
+- Cities / المدن: New Administrative Capital, New Alamein, all districts.
+- Institutions / المؤسسات: ministries, authorities, public service units, finance and banking.
+- Business / الأعمال: company directory, sectors, capabilities, business centres.
+- Services / الخدمات: business setup, official transactions, investor and financial services, channel-based discovery.
+Each top-level label is a normal link to its landing page when implemented; adjacent disclosure button opens its group, not hover-only. Desktop menus: ordered groups, concise labels, no duplicate navigation disguised as a new experience. On keyboard Escape closes and restores focus; Tab traverses links; click outside closes. Only one disclosure open. Current section indicated separately from aria-current=page (exact page only). Utilities: city selector, search, language only when equivalent translation exists. About, methodology, correction/contact, terms, privacy, accessibility in help/footer. Maintain visible source/visit caveats in context, not repeated giant banners. No account or advertising CTA.
+
+## 3. City context
+Explicit city IDs new-capital, new-alamein; default all cities. Canonical geography is data-driven, not geolocation inference. Use city in scoped collection/search URLs; selector clears district, incompatible facets and pagination, preserves compatible query/type. City change on entity detail does not mutate the entity: navigate to selected city landing or search with explicit notice. City-specific pages always show actual city. Persist context within links and history; avoid persistent personal tracking. Unknown geography shown as unknown; city IDs on ALM crosswalk resolved before aggregation. District IDs city-scoped; duplicate labels allowed across cities.
+
+## 4. Universal search
+Global search opens accessible overlay or full page on mobile; submit leads to /directory.html initially. Typed result groups: companies, government, finance, buildings, services, cities, districts, sectors; place-level matches distinguished from organization identity. Relationships are a contextual discovery mode, not duplicate search results; standalone relationship explorer conditional. Search index built from approved-for-display public projection only, canonical IDs and safe routes; include localized names, aliases, verified capabilities/sector, building codes, scoped service terms and geography only where evidence supports. Existing exact/prefix name and alias matches retained; proposed ranking: exact identity > prefix > token match > verified capability/service > address; evidence quality is tie-breaker within relevance, not a commercial ranking. Arabic normalization and English abbreviation matching; no inferred translations. Show type and city in suggestions; max 8 initially, no raw query analytics, no invented matches. Enter submits; arrows move through suggestions; Escape dismisses; screen reader announcements for result count. Result tabs: All, Businesses, Institutions, Finance, Buildings, Services, Cities & Districts, Sectors; hide unavailable types with explanatory empty state on direct route. Within each type display its distinct result component, not a generic card. Filters facet counts from same eligible canonical set, exclude only current facet. Sort relevance/name/review date where meaningful. Unknown and unavailable are not zero. Search on explicit user intent; no AI inference of service eligibility.
+
+## 5. Entity-specific navigation
+Corporate: Overview, Capabilities, Offices, Contacts, Evidence; primary official website/attributed contact.
+Government: Mandate, Structure, Services, Locations, Sources; official portal.
+Buildings: Asset overview, Tenant inventory, Location, Evidence; explore associated institution.
+Services: Purpose, Eligibility, Requirements, Channels, Providers, Sources; official service channel.
+Cities: Overview, Districts, Institutions, Business, Services, Coverage; explore category/district.
+Districts: Overview, Buildings, Institutions, Sectors, Services, Coverage; explore local entity.
+Finance: Overview, Network, Locations by role, Services, Contacts, Evidence; official locator.
+Sectors: Overview, Specializations, Coverage, Organizations, Sources; discover matching companies.
+Relationships: From/To, Type, Evidence, Validity; follow canonical related entity.
+Use anchors for long document sections; sticky section navigation only when it does not obscure content/focus. Hide absent optional sections; safety-relevant unknowns remain explicit. Mobile use horizontal section list only if accessible and not necessary to discover hidden critical content; prefer stacked anchor menu.
+
+## 6. Route registry and ownership
+Existing routes are retained during migration (current compatibility baseline, not new route release):
+- / or /index.html: home; /directory.html: universal exploratory collection; /explore.html: legacy collection alias.
+- /approved.html: formally approved collection, never alias to exploratory catalogue.
+- /places/<slug>.html: existing NC canonical place detail; /alamein/ALM-XXX.html: existing Alamein public detail; retain both with typed renderer selected by validated entity/role, not URL string alone.
+- /place.html?slug=...: approved legacy detail; /explore-place.html?slug=...: exploratory legacy detail; preserve their mode. /alamein.html: existing city/collection entry.
+- /services.html, /buildings.html, /districts.html: existing discovery collections, retain as entry points.
+- /about.html, /contact.html, /terms.html, /privacy.html, /404.html: utility routes.
+Proposed route namespaces (not currently active; release after registry QA):
+- /cities/<city-id>/ city detail; /districts/<city-id>/<district-slug>/ district detail.
+- /business/, /institutions/, /finance/ typed collections; /organizations/<stable-id>/ organization-level detail ONLY if independently reconciled distinct from place identity.
+- /sectors/ and /sectors/<slug>/ taxonomy collection/detail; /services/<stable-id>/ service detail only for eligible service or explicitly labelled pathway.
+- Building detail: prefer existing place URL where building is a place record; /buildings/<stable-id>/ only if distinct building identity or controlled migration. No duplicate canonical page.
+- Relationships embedded by default; optional /relationships/ seed explorer after usability test; no indexable page per edge without separate review.
+Route registry fields: entity_id, entity_type, city_id optional, canonical_path, legacy_paths, dataset_mode, eligibility, index_gate, renderer_key, status, redirect_target optional. Unique path and identity within semantic page type; use stable IDs not mutable names, safe ASCII slug, case handling for existing ALM IDs. No path collision, no alias chain/loop, no redirect to held record, no user-input path injection. If identity unresolved, keep old place page with honest scope, not a fictional organization. Use 301 only after permanent mapping and release approval; retain compatibility rendering or 302 for temporary transitions. Unmatched -> safe 404 or retained legacy information with explicit limitation, not homepage soft-404. Preserve query context only via allowlist. Internal links use registry-generated canonical path. Indexing remains independently gated: current search-launch.mjs accepts only existing Capital place paths; new namespace requires code/test/approval extension before any index release. No sitemap or robots change now.
+
+## 7. URL state and safe returns
+Current parameters q, city, zone, kind, purpose, sort, view, page remain supported; current defaults/values and caps respected. Proposed parameters type, sector, capability, channel, relation and entity use allowlisted IDs/enums only after mapping and tests; no raw unrestricted redirect. q <=120 chars; page integer <=10000; bounded result page size; reset page on scope/filter change. Preserve active query, city, relevant facets, sort, view and page when opening result/back. Explicit submissions and route transitions push history; transient filter updates replace history as appropriate, popstate restores without loop. Existing return URL parser must remain mode-safe; extend only via explicit route registry, reject external URLs, protocol-relative, path traversal, encoded bypass, unsupported modes. Strip unsafe parameters; safe fallback to matching mode/collection. No query containing personal data forwarded to third-party analytics or external link. Hash anchors must target existing sections; share URL omits return/session-only state.
+
+## 8. Breadcrumbs and cross-entity journeys
+Breadcrumb shows canonical semantic hierarchy, not arbitrary browsing history. Separate Back to results link restores search. Examples:
+Home > Business > Company > Office (organization grouping only if verified).
+Home > Cities > New Capital > District > Building (only known ancestors).
+Home > Institutions > Government > Authority.
+Home > Services > Service; Home > Business > Sectors > Sector.
+Home > Institutions > Finance > Bank > Branch/ATM.
+If parent unknown, omit it and show known city/type; never invent ancestor. Use semantic nav/ordered list, current leaf aria-current=page, no clickable self-link, responsive truncate middle only, full accessible text. Cross-entity edges are evidence-scoped and typed: city contains district, district contains building/place, organization associated with place, building associated with office, provider offers service where documented, organization classified in sector. Historical registration, planned project, source-listed and operational confirmation distinguished. No inferred physical proximity/affiliation. Each relation carries source/date/scope; omit unresolved target link rather than fabricate.
+Journeys: investor city->district->sector->company; founder service->provider->official channel; executive capability->company->official contact; visitor search->place->precision/access->approved directions only; researcher building->source-scoped tenant->company; institution profile->correction->human review. Keep cross links contextual and provide return context.
+
+## 9. Mobile navigation
+Proposed mobile header: logo, search, city context and menu button; search full-width when opened. Menu drawer groups match desktop, accordion disclosure, scrollable independently; Escape/back closes, focus returns, background inert when modal, no hover dependence, >=44px touch targets. Search results retain accessible filters in sheet, clear/apply and result count; no hidden active filters. Sticky bottom navigation is not baseline: avoid obscuring content and adding redundant actions; evaluate later only if task evidence warrants. Detail primary action may be sticky only when valid and never cover content; no directions for held places. Arabic RTL/English LTR logical ordering; 320px no horizontal page scroll; safe areas and keyboard visibility. No forced city permission or login.
+
+## 10. Acceptance and migration
+00D brand tokens, 00E components, 00F field mapping and canonical registry inventory, 00G responsive validation, 00H readiness. Then incrementally implement on main: shared shell; registry/legacy tests; typed search; geographic and institutional navigation; relationships; mobile/browser QA. Before release verify current and new routes, canonical collision/alias loops, legacy NC/ALM crosswalk, approved/exploration isolation, malicious return URLs, search relevance Arabic/English, city/zone filter resets, back/forward, deep link reload, empty/error/partial states, keyboard focus, 320px RTL, source gates and noindex. No missing links, unauthorized data, directions, or index releases. KPIs proposed: search task success >=85%, route regression zero, no unauthorized cross-mode transition, official-channel clicks as proxy not completion. Documentation phase does not claim functional tests or production deployment; main push may trigger existing CI.
