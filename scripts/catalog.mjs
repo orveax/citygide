@@ -1,3 +1,25 @@
+import { SEARCH_METADATA } from './search-metadata.mjs';
+import { SERVICE_PATHWAYS } from './service-pathways.mjs';
+
+// Exact phrase-to-pathway vocabulary, not a service availability assertion.
+const INTENT_TERMS = {
+ notary:['توثيق عقد','الشهر العقاري','notary','notarization'],
+ attestation:['تصديقات الخارجية','تصديق مستندات','document attestation'],
+ 'e-signature':['التوقيع الإلكتروني','electronic signature','digital signature'],
+ investors:['تأسيس شركة','خدمة المستثمرين','company formation','investor services'],
+ citizens:['خدمة المواطنين','الشكاوى','citizen services'],
+ banking:['الفروع المصرفية','bank branches']
+};
+function serviceIntentIds(query) {
+ const ids=new Set();
+ for(const group of SERVICE_PATHWAYS) if((INTENT_TERMS[group.id]||[]).some(t=>normalize(t)===query)) for(const id of group.placeIds) ids.add(id);
+ return ids;
+}
+function searchAliases(place){return [...new Set([...(place.aliases||[]),...(SEARCH_METADATA[place.id]?.aliases||[])])];}
+function exactIdentity(query,place){
+ const canonical=CANONICAL_PLACE_IDS[query]||query;
+ return place.id===canonical||place.canonical_id===canonical;
+}
 // Pure catalog logic. Does not know about the DOM, source credentials, or private records.
 const ARABIC_MARKS = /[\u064B-\u065F\u0670\u0640]/g;
 
@@ -116,7 +138,7 @@ function relevanceScore(place, query) {
 
   const nameAr = normalize(place.name_ar);
   const nameEn = normalize(place.name_en);
-  const aliases = (place.aliases || []).map(normalize);
+  const aliases = searchAliases(place).map(normalize);
   let match = 0;
   if ([nameAr, nameEn, ...aliases].includes(query)) match = 1000;
   else if ([nameAr, nameEn, ...aliases].some(value => value.startsWith(query))) match = 750;
@@ -165,15 +187,20 @@ function matchingPlaces(places, filters = {}) {
   if (filters.city && !DIRECTORY_CITIES.has(filters.city)) return [];
   const query = normalize(filters.q || '');
   const tokens = query.split(' ').filter(Boolean);
+  const identity = /^(nc|alm)\s+(\d+)$/.exec(query);
+  const identityId = identity ? identity[1].toUpperCase()+'-'+identity[2] : '';
+  const intentIds = serviceIntentIds(query);
   return places.filter(place => {
     if (filters.city && (place.city || 'new-capital') !== filters.city) return false;
     if (filters.zone && place.zone !== filters.zone) return false;
     if (filters.kind && place.kind !== filters.kind) return false;
     if (filters.purpose && placePurpose(place) !== filters.purpose) return false;
+    if (identityId) return exactIdentity(identityId,place);
+    if (intentIds.has(place.id)) return true;
     if (!tokens.length) return true;
     const searchText = normalize([
       place.name_ar, place.name_en, place.address, place.building_code, place.zone, place.id, place.canonical_id,
-      place.service_type, ...(place.aliases || [])
+      place.service_type, ...searchAliases(place)
     ].join(' '));
     return tokens.every(token => searchText.includes(token));
   });
@@ -183,7 +210,8 @@ export function filterPlaces(places, filters = {}) {
   const filtered = matchingPlaces(places, filters);
   const query = normalize(filters.q || '');
   // Compute each score once, not on every comparator invocation.
-  const scores = filters.sort === 'relevance' ? new Map(filtered.map(p => [p, relevanceScore(p, query)])) : null;
+  const intentIds=serviceIntentIds(query);
+  const scores = filters.sort === 'relevance' ? new Map(filtered.map(p => [p, relevanceScore(p, query)+(intentIds.has(p.id)?600:0)])) : null;
   return filtered.sort((a,b) => {
     if (scores) {
       const score = scores.get(b) - scores.get(a);
@@ -206,12 +234,12 @@ export function searchSuggestions(places, filters = {}, limit = 8) {
   const matches = scoped.filter(place => {
     const name = normalize(place.name_ar);
     const english = normalize(place.name_en);
-    const aliases = (place.aliases || []).map(normalize);
+    const aliases = searchAliases(place).map(normalize);
     const service = normalize(place.service_type);
     return [name, english, service, ...aliases].some(text => text.includes(query));
   });
   const ranked = matches.map(place => {
-    const names = [normalize(place.name_ar), normalize(place.name_en), ...(place.aliases || []).map(normalize)];
+    const names = [normalize(place.name_ar), normalize(place.name_en), ...searchAliases(place).map(normalize)];
     const score = names.some(text => text === query) ? 3
       : names.some(text => text.startsWith(query)) ? 2
       : names.some(text => text.includes(query)) ? 1 : 0;
