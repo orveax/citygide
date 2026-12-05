@@ -1401,3 +1401,6 @@ body { font-size: 14px; line-height: 1.9; }
 .place-card__english{font:600 11px/1.65 var(--font-en);color:var(--text-secondary);overflow-wrap:anywhere;margin:0;text-align:start}
 .place-card__status{gap:var(--space-2);flex-wrap:wrap}.place-card__action{min-height:var(--control-height);color:var(--accent-text)}
 @media(max-width:560px){.discovery-card__body,.city-discovery-card,.city-district-card{padding:var(--space-4)}.discovery-card__art{min-height:94px}.city-discovery-card::before{height:84px}}
+
+/* CG-UX-21.1: stable WCAG contrast across entity artwork and viewports. */
+.place-card .image-badge { color: #242736; background: #fff; border-color: #e9ebf0; }

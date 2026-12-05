@@ -6,7 +6,7 @@ const base=process.env.QA_BASE_URL||'http://127.0.0.1:8000';
 const browser=await chromium.launch({headless:true});
 const results=[];
 try {
- for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:740}]){
+ for(const viewport of [{width:1440,height:900},{width:768,height:1024},{width:390,height:844},{width:320,height:740}]){
   const context=await browser.newContext({viewport, reducedMotion:'reduce'});
   const page=await context.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -69,6 +69,21 @@ try {
   await page.fill('#serviceSearch','التوثيق');
   await page.locator('.discovery-card.service-group:visible a[href*="service=notary"]').click();
   await page.waitForSelector('#service-notary .service-entity');
+  await page.goto(base+'/sectors.html?city=new-capital&sector=ict');
+  await page.waitForSelector('#sectorResults article');
+  await page.fill('#sectorQuery','Odoo');
+  assert.ok(await page.locator('#sectorResults article').count()>=1);
+  const sectorLink=page.locator('#sectorResults article a[href^="/places/"]').first();
+  await sectorLink.click();
+  await page.waitForSelector('.cg-sector-detail');
+  assert.ok(await page.locator('#institutionalProfile').isVisible());
+  await page.goto(base+'/directory.html?sector=ict&q=Odoo');
+  await page.waitForSelector('.place-card');
+  assert.equal(await page.locator('#sector').inputValue(),'ict');
+  assert.ok(await page.locator('.place-card').count()>=1);
+  await page.goto(base+'/approved.html');
+  await page.waitForSelector('.place-card');
+  assert.equal(await page.locator('.place-card').count(),2);
   assert.deepEqual(errors,[]);
   results.push({viewport,journey:'passed',overflow,axe:findings});
   await context.close();

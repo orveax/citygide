@@ -60,14 +60,13 @@ async function loadPlaceDetails() {
 async function loadPlaces() {
   const read = async path => { const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw Error('Catalogue unavailable: '+path);return r.json(); };
   const paths = exploration ? ['data/exploration.json','data/alamein-01.json','data/alamein-02.json'] : ['data/places.json'];
-  const [payload,...sources] = await Promise.all(paths.map(read));
+  const [[payload,...sources],records] = await Promise.all([Promise.all(paths.map(read)),exploration?read('data/sector-profiles.json').catch(()=>({records:[]})):Promise.resolve({records:[]})]);
   const requiredMode = exploration ? 'exploration' : preview ? 'preview' : 'production';
   if (payload.mode !== requiredMode || !Array.isArray(payload.places)) throw new Error('Unexpected dataset mode');
   const allowed = exploration ? new Set(['Research', 'Source Confirmed', 'Contact Verified', 'Published']) : preview ? new Set(['Source Confirmed', 'Contact Verified', 'Published']) : new Set(['Published']);
   if (!payload.places.every(place => allowed.has(place.verification))) throw new Error('Record passed the publishing gate without approval');
   if (!exploration) return payload.places;
   if(!sources.every(Array.isArray))throw Error('Invalid Alamein catalogue');
-  const records=await read('data/sector-profiles.json').catch(()=>({records:[]}));
   return enrichSectors([...payload.places,...adaptAlameinPlaces(sources.flat())],records.records||[]);
 }
 
@@ -313,7 +312,7 @@ function renderDirectory(places, { resetPage = false } = {}) {
   const groups=$('cg-search-groups');
   if(groups){
     groups.replaceChildren();
-    const scoped=filterPlaces(places,{...filters,kind:''});
+    const scoped=filters.kind?filterPlaces(places,{...filters,kind:'',sort:'none'}):results;
     for(const g of groupResults(scoped)){
       const spec=GROUPS.find(x=>x[0]===g.id);
       const holder=element('div','cg-result-group');
@@ -373,7 +372,7 @@ function setupSearchSuggestions(places) {
       q: input.value,
       city: $('city')?.value || '',
       zone: $('zone')?.value || '',
-      kind: $('kind')?.value || ''
+      kind: $('kind')?.value || '',sector:$('sector')?.value||''
     });
     options.replaceChildren(...candidates.map(name => {
       const option = document.createElement('option');
@@ -407,7 +406,7 @@ function setupDirectory(places) {
   if (!home) currentPage = Number(params.get('page')) || 1;
   $('searchForm').addEventListener('submit', event => {
     event.preventDefault();
-    const filters = {q:$('q').value,zone:$('zone').value,kind:$('kind').value,purpose:$('purpose')?.value || '',city:$('city')?.value || ''};
+    const filters = {q:$('q').value,zone:$('zone').value,kind:$('kind').value,purpose:$('purpose')?.value || '',sector:$('sector')?.value||'',city:$('city')?.value || ''};
     const count = filterPlaces(places, filters).length;
     const context=home?'home':exploration?'directory':'approved';
     emitMeasurement('search_submitted',{context,resultCount:count,filterCount:[filters.q,filters.zone,filters.kind,filters.purpose].filter(Boolean).length});
@@ -649,10 +648,8 @@ try {
     document.querySelector('main')?.prepend(note);
     }
   }
-  const places = await loadPlaces();
+  const [places,registry] = await Promise.all([loadPlaces(),fetch('data/canonical-routes.json').then(r=>{if(!r.ok)throw Error('Route registry unavailable');return r.json();})]);
   if ($('cards')) {
-    const response=await fetch('data/canonical-routes.json');if(!response.ok)throw Error('Route registry unavailable');
-    const registry=await response.json();
     const mode=exploration?'exploration':'production';
     const eligible=(exploration?canonicalizePlaces(places):places).filter(p=>{
       const projection=projectDirectoryPlace(p,registry,mode);
@@ -661,7 +658,7 @@ try {
     });
     setupDirectory(eligible);
   }
-  if ($('title')) {const response=await fetch('data/canonical-routes.json');if(!response.ok)throw Error('Route registry unavailable');setupDetail(places, await loadPlaceDetails(),await response.json());}
+  if ($('title')) setupDetail(places, await loadPlaceDetails(),registry);
 } catch (error) {
   console.error('Catalog unavailable:', error.message);
   if ($('cards')) {

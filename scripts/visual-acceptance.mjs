@@ -2,7 +2,7 @@ import {chromium} from 'playwright';
 import {mkdirSync,writeFileSync} from 'node:fs';
 const base=process.env.QA_BASE_URL||'http://127.0.0.1:8000';
 const routes=[
- ['home','index.html','.place-card'],['directory','directory.html','.place-card'],
+ ['sectors','sectors.html','#sectorResults article'],['sector-profile','directory.html?sector=ict&q=Odoo','.place-card'],['home','index.html','.place-card'],['directory','directory.html','.place-card'],
  ['approved','approved.html','.place-card'],['explore','explore.html','.place-card'],
  ['place','alamein/ALM-001.html','#visitBadge'],['legacy-alamein','alamein.html','.alamein-entry'],
  ['services','services.html','.service-group'],['buildings','buildings.html','.building-catalog-card'],
@@ -12,7 +12,7 @@ const routes=[
 const report=[];mkdirSync('qa-results/visual',{recursive:true});
 const browser=await chromium.launch();
 try {
- for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
+ for(const viewport of [{width:1440,height:900},{width:768,height:1024},{width:390,height:844},{width:320,height:740}]){
   const context=await browser.newContext({viewport,reducedMotion:'reduce'});
   for(const [name,route,ready] of routes){
    const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));

@@ -147,7 +147,7 @@ function relevanceScore(place, query) {
   else if ([nameAr, nameEn, ...aliases].some(value => value.includes(query))) match = 500;
   else if (normalize(place.building_code) === query) match = 650;
   else if (normalize(place.building_code).includes(query)) match = 350;
-  else if (normalize(place.service_type).includes(query)) match = 200;
+  else if (normalize(place.service_type).includes(query)||normalize(place.sector_search).includes(query)) match = 200;
   else if (normalize(place.address).includes(query)) match = 100;
   // A strong name match outranks a weak address match even when the latter
   // happens to have a more mature source. These are relevance rules, not ratings.
@@ -217,6 +217,7 @@ export function filterPlaces(places, filters = {}) {
   // Compute each score once, not on every comparator invocation.
   const intentIds=serviceIntentIds(query);
   const scores = filters.sort === 'relevance' ? new Map(filtered.map(p => [p, relevanceScore(p, query)+(intentIds.has(p.id)?600:0)])) : null;
+  if(filters.sort==='none')return filtered;
   return filtered.sort((a,b) => {
     if (scores) {
       const score = scores.get(b) - scores.get(a);
