@@ -1,0 +1,48 @@
+// CG-UX-00F: public snapshot adapters. Never consume raw Notion records.
+import {canonicalizePlaces} from './catalog.mjs';
+import {adaptAlameinPlaces} from './alamein-search.mjs';
+import {canonicalAlameinId} from './identity-crosswalk.mjs';
+import {curatedBuildings} from './building-relations.mjs';
+import {releasedInstitutionalServices} from './service-pathways.mjs';
+import {safeExternalUrl,safeEntityPath} from './ui-components.mjs';
+const types={Company:'corporate','Business Centre':'corporate',Government:'government',Authority:'government',Bank:'finance',Building:'building',District:'district',Service:'service'};
+const known=new Set(['Research','Source Confirmed','Contact Verified','Published']);
+const hold=new Set(['Not Public - Internal','Hold - Scope']);
+const cities={'new-capital':'العاصمة الإدارية الجديدة','new-alamein':'العلمين الجديدة'};
+const str=x=>typeof x==='string'?x.trim():'';
+const date=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'');
+const path=p=>safeEntityPath(p.city==='new-alamein'?'/alamein/'+p.id+'.html':'/places/'+p.slug+'.html');
+const status=(p,d,approved)=>({source:['Source Confirmed','Contact Verified','Published'].includes(p.verification)?'confirmed':'review',publication:approved?'confirmed':'review',operation:d.operational_status==='Operating'&&str(d.evidence_scope)?'review':'unknown',visitor:'unknown'});
+// New experience excludes unmatched Alamein legacy rows and explicit internal/scope holds.
+// Existing routes are not modified. No operation/visitor approval is granted here.
+export function createExperienceModel({capital,published,alamein=[],details={},services=[],mode='exploration'}){
+ if(!['exploration','production'].includes(mode)||capital?.mode!=='exploration'||published?.mode!=='production'||!Array.isArray(capital.places)||!Array.isArray(published.places)||!Array.isArray(alamein)||!Array.isArray(services))throw Error('Invalid experience inputs');
+ const approved=new Set(published.places.filter(p=>p.verification==='Published').map(p=>p.id));
+ const raw=mode==='production'?published.places:canonicalizePlaces([...capital.places,...adaptAlameinPlaces(alamein)]);
+ const records=[],byId=new Map(),seen=new Set();
+ for(const p of raw){
+  const city=p.city||'new-capital',id=city==='new-alamein'?canonicalAlameinId(p.id):p.id,d=details[id]||{};
+  if(!id||seen.has(id)||!types[p.kind]||!known.has(p.verification)||!cities[city]||hold.has(d.visitor_release_gate)||!safeExternalUrl(p.source_url)||!date(p.last_checked)||!str(p.name_ar)||!path(p))continue;
+  if(mode==='production'&&(!approved.has(p.id)||p.verification!=='Published'))continue;
+  const type=types[p.kind],isApproved=approved.has(p.id)&&p.verification==='Published';
+  const facts={city:cities[city],address:str(p.address),buildingCode:str(p.building_code),locationRole:str(d.entity_subtype)||str(p.role),authorityType:str(p.kind),assetType:type==='building'?str(d.entity_subtype):'',channel:type==='service'?str(p.service_availability):''};
+  const projection={public:true,id,type,name:p.name_ar,path:path(p),facts,status:status(p,d,isApproved),sections:{},evidence:[{public:true,url:p.source_url,checked:p.last_checked,scope:str(d.evidence_scope)||'المصدر مرتبط بهوية السجل؛ لا يثبت التشغيل أو الزيارة.'}]};
+  // No contacts, free-form profiles or sectors are inferred from generic sources.
+  records.push(projection);byId.set(p.id,projection);seen.add(id);
+ }
+ const relationships=[];
+ for(const g of curatedBuildings(raw)){
+  const building=byId.get(g.building.id);if(!building)continue;
+  for(const p of g.linked){
+   const child=byId.get(p.id);if(!child)continue;
+   const item={public:true,label:child.name,path:child.path,scope:g.context};
+   (building.sections.tenants??=[]).push(item);
+   if(child.type==='corporate')(child.sections.offices??=[]).push({public:true,label:building.name,path:building.path,scope:g.context});
+   relationships.push({public:true,id:building.id+'--'+child.id,type:'relationship',name:building.name+' — '+child.name,facts:{relationType:g.status,claimScope:g.context},status:{source:'review',publication:'review'},sections:{related:[{public:true,label:building.name,path:building.path,scope:g.context},item]},evidence:[]});
+  }
+ }
+ const cityProfiles=Object.entries(cities).map(([key,name])=>({public:true,id:key,type:'city',name,facts:{coverageScope:'سجلات مؤهلة للعرض في النموذج الحالي؛ ليست تعدادًا شاملًا'},status:{source:'unknown',publication:'review'},sections:{districts:records.filter(p=>p.type==='district'&&p.facts.city===name).map(p=>({public:true,label:p.name,path:p.path,scope:'سجل منطقة في الدليل'}))},evidence:[]}));
+ // No sector model until a reviewed sector projection exists. Services remain separate from place records.
+ const released=releasedInstitutionalServices(services).filter(s=>safeExternalUrl(s.source_url));
+ return {records,cityProfiles,relationships,sectorProfiles:[],releasedServiceIds:released.map(s=>s.id),coverage:{records:records.length,byType:Object.fromEntries(Object.keys(types).map(k=>types[k]).filter((k,i,a)=>a.indexOf(k)===i).map(k=>[k,records.filter(p=>p.type===k).length])),relationships:relationships.length,sectorProfiles:0,releasedServices:released.length}};
+}
