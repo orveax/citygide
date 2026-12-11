@@ -20,3 +20,16 @@
 .cg-home-number{font:700 13px var(--font-en);color:var(--accent-text)}.cg-home-experience h3{font-size:20px;margin:0;line-height:1.5}.cg-home-experience p{font-size:14px;color:var(--text-secondary);margin:0}
 @media(max-width:1023px){.cg-home-hero-grid{gap:24px}.cg-home-experiences{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:767px){.cg-home-hero{padding-block:32px 24px}.cg-home-hero-grid,.cg-home-city-grid{grid-template-columns:1fr}.cg-home-art{display:none}.cg-home-section{padding-block:32px}.cg-home-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cg-home-experiences{grid-template-columns:1fr}.cg-home-experience,.cg-home-city-grid article{padding:20px}.cg-home-actions{gap:12px}.cg-home-hero p{font-size:14px}}
+
+/* BR-08B.3: original city artwork and light discovery cards. */
+.cg-home-hero{background:var(--canvas);padding-block:40px 28px}
+.cg-home-art{background:#fff0ea;border:1px solid var(--line);border-radius:var(--radius-lg);padding:24px 16px}
+.cg-home-art img{width:100%;height:auto;object-fit:contain;border-radius:0}
+.cg-home-art figcaption{margin:12px 0 0;font-size:12px}
+.cg-home-city-grid article{background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:24px;overflow:hidden}
+.cg-home-city-grid article>span{color:var(--accent-text)}
+.cg-home-city-grid p{color:var(--text-secondary)}
+.cg-home-city-grid a{color:var(--accent-text)}
+.cg-city-skyline{display:block;width:100%;height:auto;background:var(--accent-soft);border-radius:var(--radius-md);margin-block-end:20px}
+.cg-home-experience{border-radius:var(--radius-lg);border-block-start:3px solid var(--accent)}
+@media(max-width:767px){.cg-home-hero{padding-block:24px}.cg-home-art{display:block;padding:12px}.cg-home-art figcaption{font-size:11px}.cg-home-city-grid article{padding:16px}}
