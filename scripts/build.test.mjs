@@ -69,7 +69,7 @@ test('D11 visitor pages ship with coherent navigation and noindex while launch i
   const css = readFileSync(join(root, 'dist/styles.css'), 'utf8');
   assert.match(css, /\.hero__visual \{ display: none; \}/, 'mobile home must prioritize search over decorative visuals');
   assert.match(css, /\.sidebar-categories \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); overflow: visible;/, 'mobile quick categories must not hide filters in an undisclosed horizontal rail');
-  assert.match(readFileSync(join(root, 'dist/scripts/app.mjs'), 'utf8'), /facetCounts\(places, filters, 'zone'\)/, 'district shortcuts must derive counts from real filtered data');
+  assert.match(readFileSync(join(root, 'dist/scripts/app.mjs'), 'utf8'), /\{zone:zones,kind:kinds,purpose:purposeCounts,sector:sectorCounts\}=allFacetCounts\(places,filters\)/, 'district shortcuts must derive counts from real filtered data');
   assert.match(readFileSync(join(root, 'dist/contact.html'), 'utf8'), /mailto:hello@orveax.com/);
   assert.match(readFileSync(join(root, 'dist/terms.html'), 'utf8'), /زيارة/);
   assert.match(readFileSync(join(root, 'dist/privacy.html'), 'utf8'), /Google Fonts/);
