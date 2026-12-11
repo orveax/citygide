@@ -15,6 +15,12 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.56.1 @axe-core/playwright@4.10.2 lighthouse@12.8.2
+      - name: Remove unrelated Microsoft APT feed from ephemeral QA runner
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
+          sudo grep -R -l 'packages.microsoft.com/ubuntu/24.04/prod' /etc/apt/sources.list.d/ --include='*.list' --include='*.sources' | while IFS= read -r file; do
+            if ! grep -Eq 'archive.ubuntu.com|security.ubuntu.com' "$file"; then sudo rm -f "$file"; fi
+          done
       - run: npx playwright install --with-deps chromium
       - run: node scripts/build.mjs
       - id: server
