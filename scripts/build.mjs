@@ -73,6 +73,7 @@ mkdirSync(join(dist, 'data'), { recursive: true });
 mkdirSync(join(dist, 'scripts'), { recursive: true });
 mkdirSync(join(dist, 'assets'), { recursive: true });
 mkdirSync(join(dist, 'assets', 'brand'), { recursive: true });
+for (const folder of ['icons','patterns']) cpSync(join(root,'assets','brand',folder),join(dist,'assets','brand',folder),{recursive:true});
 for (const name of ['nac-skyline-primary.svg','alamein-skyline-primary.svg','dual-city-panorama-primary.svg']) cpSync(join(root,'assets','brand',name),join(dist,'assets','brand',name));
 cpSync(join(root, 'assets', 'brand', 'city-guide-v5.2-primary.svg'), join(dist, 'assets', 'brand', 'city-guide-v5.2-primary.svg'));
 mkdirSync(join(dist, 'styles'), { recursive: true });

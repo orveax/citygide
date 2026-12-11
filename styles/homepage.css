@@ -33,3 +33,9 @@
 .cg-city-skyline{display:block;width:100%;height:auto;background:var(--accent-soft);border-radius:var(--radius-md);margin-block-end:20px}
 .cg-home-experience{border-radius:var(--radius-lg);border-block-start:3px solid var(--accent)}
 @media(max-width:767px){.cg-home-hero{padding-block:24px}.cg-home-art{display:block;padding:12px}.cg-home-art figcaption{font-size:11px}.cg-home-city-grid article{padding:16px}}
+
+/* BR-08B.3.4: original V1.1 icons and BR07E decorative pattern. */
+.cg-home-icon{display:grid;place-items:center;width:44px;height:44px;background:var(--accent-soft);border-radius:var(--radius-md)}
+.cg-home-icon img,.cg-home-search .field-symbol img{width:24px;height:24px;object-fit:contain}
+.cg-home-art{background-color:var(--accent-soft);background-image:linear-gradient(rgb(255 240 234 / 82%),rgb(255 240 234 / 82%)),url('/assets/brand/patterns/urban-map-grid-pattern-light.svg');background-size:auto,192px 192px}
+.cg-home-art figcaption{background:var(--accent-soft);padding:4px 8px;border-radius:var(--radius-sm)}
