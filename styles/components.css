@@ -111,3 +111,25 @@ body[data-institution-type=government] .detail-heading,body[data-institution-typ
 
 /* CG-UX-20 */
 .cg-service-summary{padding:20px;border:1px solid var(--line);border-radius:12px;margin-block:20px;background:var(--surface)}.cg-service-summary a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent-text);text-decoration:underline}.cg-service-summary p,.cg-service-note{font-size:14px;color:var(--text-secondary)}.cg-service-journey{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-block:20px}.cg-service-journey>div{border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}.cg-service-journey h3{font-size:17px;margin-block:4px}.cg-service-journey p,.cg-service-channels p{font-size:13px;line-height:1.8;color:var(--text-secondary)}.cg-service-channels{border-block-start:1px solid var(--line);margin-block:12px}.cg-service-journey .cg-kicker{color:var(--accent-text)}@media(max-width:767px){.cg-service-journey{grid-template-columns:1fr}}
+
+/* BR-08B.4.1: shared catalogue presentation; search and publication semantics unchanged. */
+.catalog-section .filter-sidebar{border-radius:var(--radius-lg);border-color:var(--line);box-shadow:none}
+.catalog-section .catalog-search :is(input,select){min-height:44px;border:1px solid #a0a8b3;border-radius:var(--radius-md);font-size:13px;color:var(--ink);background:var(--surface)}
+.catalog-section .catalog-search label{color:var(--text-secondary);font-size:12px}
+.catalog-section .catalog-search :is(input,select,button):focus-visible,.catalog-section :is(.category-chip,.district-shortcuts__button,.active-filters__chip,.view-button,.place-card__action):focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
+.catalog-section .filter-sidebar__spark img,.catalog-section .category-icon img{width:24px;height:24px;object-fit:contain}
+.catalog-section .category-chip{min-height:44px;box-shadow:none;border-color:var(--line);color:var(--ink);background:var(--surface)}
+.catalog-section .category-chip.is-active,.catalog-section .district-shortcuts__button.is-active,.catalog-section .active-filters__chip{background:var(--accent-soft);color:var(--accent-text);border-color:var(--accent-action)}
+.catalog-section :is(.district-shortcuts__button,.active-filters__chip,.active-filters__clear,.empty-state__recovery-button){min-height:44px}
+.catalog-section .catalog-grid .place-card{border-radius:var(--radius-lg);border-color:var(--line);box-shadow:none}
+.catalog-section .catalog-grid .place-card__image{background:var(--accent-soft);padding:12px;min-height:72px}
+.place-card__glyph img{display:block;width:32px;height:32px;object-fit:contain}
+.catalog-section .place-card__glyph{opacity:1}
+.catalog-section .place-card__english{font-family:var(--font-en);color:var(--text-secondary)}
+.catalog-section .place-card__action{min-height:44px;background:var(--accent-action);color:#fff;border-radius:var(--radius-sm);display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:8px 12px}
+.catalog-section .place-card__action:hover{background:var(--accent-action-hover);color:#fff}
+.catalog-section .source-status--approved,.catalog-section .visit-status--walkin{color:var(--status-confirmed-fg);background:var(--status-confirmed-bg)}
+.catalog-section .source-status--research,.catalog-section .visit-status--appointment{color:var(--status-review-fg);background:var(--status-review-bg)}
+.catalog-section .source-status--source,.catalog-section .visit-status--unknown{color:var(--status-unknown-fg);background:var(--status-unknown-bg)}
+.catalog-section .empty-state{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg)}
+@media(max-width:767px){.catalog-section .catalog-search{grid-template-columns:minmax(0,1fr)}.catalog-section .catalog-search>*{grid-column:1/-1;grid-row:auto}.catalog-section .catalog-grid .place-card__image{min-height:64px}.catalog-section .place-card__action{width:100%}}

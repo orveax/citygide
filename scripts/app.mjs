@@ -120,7 +120,15 @@ function placeCard(place) {
     ? detailHref + encodeURIComponent(place.slug) + '.html?return=' + encodeURIComponent(currentDirectoryReturnUrl())
     : detailHref + encodeURIComponent(place.slug) + '&return=' + encodeURIComponent(currentDirectoryReturnUrl());
   const identity = element('div', 'place-card__image');
-  const glyph = element('span', 'place-card__glyph', KIND_GLYPHS[place.kind] || '⌖');
+  const glyph = element('span', 'place-card__glyph');
+  const iconNames = {Government:'government',Authority:'government',Bank:'finance',Company:'company',Building:'building',District:'district',Service:'service','Business Centre':'building',School:'building',University:'building'};
+  const icon = document.createElement('img');
+  icon.src = '/assets/brand/icons/' + (Object.hasOwn(iconNames,place.kind) ? iconNames[place.kind] : 'city') + '.svg';
+  icon.alt = '';
+  icon.width = 32;
+  icon.height = 32;
+  icon.loading = 'lazy';
+  glyph.append(icon);
   glyph.setAttribute('aria-hidden', 'true');
   const identityLink = link('', cardHref, 'place-card__image-link');
   identityLink.setAttribute('aria-label', `عرض تفاصيل ${place.name_ar}`);
