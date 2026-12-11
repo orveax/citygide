@@ -19,6 +19,7 @@ let directoryProjections = new Map();
 
 const ZONES = { 'Government District': 'الحي الحكومي', 'Financial District': 'حي المال والأعمال', Other: 'المنطقة قيد التحقق', CBD:'منطقة الأعمال المركزية', MU23:'MU23', Downtown:'الداون تاون', 'Knowledge City':'مدينة المعرفة','Diplomatic District':'الحي الدبلوماسي', ...Object.fromEntries(Array.from({length:8},(_,i)=>['R'+(i+1),'الحي السكني R'+(i+1)])) };
 const KINDS = { Government: 'وزارة', Authority: 'هيئة أو جهة', Bank: 'بنك', Company: 'شركة', Building: 'مبنى', District: 'حي', Service:'خدمة', 'Business Centre':'مركز أعمال', School:'مدرسة', University:'جامعة' };
+const CARD_ICON_NAMES=Object.freeze({Government:'government',Authority:'government',Bank:'finance',Company:'company',Building:'building',District:'district',Service:'service','Business Centre':'building',School:'building',University:'building'});
 const KIND_GLYPHS = { Government: '▥', Authority: '◈', Bank: '▤', Company: '▣', Building: '⌂', District: '⌖' };
 const ROLES = { 'Administrative HQ': 'مقر إداري', 'Public Service Point': 'نقطة خدمة للجمهور', Facility: 'مبنى أو منشأة', District: 'حي', Unknown: 'صفة الموقع قيد التحقق' };
 const PURPOSE_LABELS = { 'bank-branch':'فرع بنك', 'bank-atm':'ماكينة ATM', 'bank-hq':'مقر إداري لبنك', 'public-counter':'نقطة خدمة حكومية', 'admin-hq':'مقر إداري', facility:'مبنى أو منشأة' };
@@ -121,9 +122,8 @@ function placeCard(place) {
     : detailHref + encodeURIComponent(place.slug) + '&return=' + encodeURIComponent(currentDirectoryReturnUrl());
   const identity = element('div', 'place-card__image');
   const glyph = element('span', 'place-card__glyph');
-  const iconNames = {Government:'government',Authority:'government',Bank:'finance',Company:'company',Building:'building',District:'district',Service:'service','Business Centre':'building',School:'building',University:'building'};
   const icon = document.createElement('img');
-  icon.src = '/assets/brand/icons/' + (Object.hasOwn(iconNames,place.kind) ? iconNames[place.kind] : 'city') + '.svg';
+  icon.src = '/assets/brand/icons/' + (Object.hasOwn(CARD_ICON_NAMES,place.kind) ? CARD_ICON_NAMES[place.kind] : 'city') + '.svg';
   icon.alt = '';
   icon.width = 32;
   icon.height = 32;
@@ -345,7 +345,7 @@ function renderDirectory(places, { resetPage = false } = {}) {
   target.setAttribute('aria-label', results.length ? 'نتائج دليل الجهات' : 'لا توجد نتائج مطابقة');
   target.classList.toggle('is-sparse', pageData.items.length === 1);
   if (!results.length) target.append(emptyState(places, filters));
-  else (home ? results.slice(0, 6) : pageData.items).forEach(place => target.append(placeCard(place)));
+  else {const fragment=document.createDocumentFragment();for(const place of (home ? results.slice(0,6) : pageData.items))fragment.append(placeCard(place));target.append(fragment);}
   if (!home) renderPagination(pageData, places);
   renderActiveFilters(places, filters);
   renderFacets(places, filters);

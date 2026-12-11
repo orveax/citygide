@@ -151,10 +151,17 @@ for (const filename of ['index.html','place.html','explore-place.html','director
 
 // Shared shell must precede static detail generation so all entity pages inherit it.
 cpSync(join(root,'styles/shell.css'),join(dist,'styles/shell.css'));
+// BR-08B.5.3: preserve cascade order; one blocking request for catalogue shell.
+const catalogueCss=['styles.css','styles/components.css','styles/shell.css'].map(name=>readFileSync(join(root,name),'utf8')).join('\n');
+writeFileSync(join(dist,'styles','catalogue.bundle.css'),catalogueCss.replace(/url\(\s*(['"]?)(assets\/[^)'"]+)\1\s*\)/g,(_,q,path)=>'url('+q+'/'+path+q+')'));
 cpSync(join(root,'scripts/shell-interactions.mjs'),join(dist,'scripts/shell-interactions.mjs'));
 for(const name of ['unified-search.mjs','global-search.mjs'])cpSync(join(root,'scripts',name),join(dist,'scripts',name));
 for(const page of ['index.html','directory.html','explore.html','approved.html','place.html','explore-place.html','alamein.html','services.html','buildings.html','districts.html','sectors.html','about.html','contact.html','terms.html','privacy.html','404.html']){
- const file=join(dist,page);writeFileSync(file,applySharedShell(readFileSync(file,'utf8'),page));
+ const file=join(dist,page);let assembled=applySharedShell(readFileSync(file,'utf8'),page);
+ if(page==='directory.html'||page==='explore.html'){
+  assembled=assembled.replace('<link rel="stylesheet" href="styles.css">','<link rel="stylesheet" href="styles/catalogue.bundle.css">').replace('<link rel="stylesheet" href="styles/components.css"><link rel="stylesheet" href="styles/shell.css">','');
+ }
+ writeFileSync(file,assembled);
 }
 const launchReport=launchReadiness(exploration,evidenceDetails,alameinRecords);
 writeFileSync(join(dist,'data','launch-readiness.json'),JSON.stringify(launchReport,null,2));
