@@ -174,3 +174,11 @@ test('CG-MUX-09 safe deep links preserve city and district without unapproved ci
 });
 
 test('multi-city scope isolates explicit city and defaults legacy capital rows',()=>{const alm={...places[0],id:'ALM-001',city:'new-alamein',zone:'ALM — Heritage City'};assert.deepEqual(filterPlaces([...places,alm],{city:'new-alamein'}),[alm]);assert.equal(filterPlaces([...places,alm],{city:'new-capital'}).length,places.length);assert.match(directoryReturnUrl({filters:{city:'new-alamein',zone:alm.zone}}),/city=new-alamein/);});
+
+import {allFacetCounts as combinedFacetCounts,facetCounts as independentFacetCounts} from './catalog.mjs';
+test('combined facets exactly match independent counts across query and filter combinations',()=>{
+ const rows=[{id:'NC-1',name_ar:'شركة',name_en:'Alpha',kind:'Company',zone:'CBD',city:'new-capital',business_sector:'ict',role:'Administrative HQ'},{id:'NC-2',name_ar:'بنك',name_en:'Beta branch',kind:'Bank',zone:'CBD',city:'new-capital'},{id:'ALM-1',name_ar:'وزارة',name_en:'Alpha ministry',kind:'Government',zone:'Other',city:'new-alamein',role:'Public Service Point'}];
+ for(const q of ['','Alpha','NC-1','شركة','not found'])for(const city of ['','new-capital','new-alamein','invalid'])for(const kind of ['','Bank','Company'])for(const zone of ['','CBD','Other'])for(const purpose of ['','admin-hq','bank-branch'])for(const sector of ['','ict']){
+ const filters={q,city,kind,zone,purpose,sector};const actual=combinedFacetCounts(rows,filters);for(const field of ['zone','kind','purpose','sector'])assert.deepEqual(actual[field],independentFacetCounts(rows,filters,field));
+ }
+});

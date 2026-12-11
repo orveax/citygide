@@ -185,21 +185,13 @@ export function paginatePlaces(places, requestedPage = 1, pageSize = 12) {
 
 const arabicCollator = new Intl.Collator('ar');
 
-function matchingPlaces(places, filters = {}) {
-  // This dataset is explicitly scoped to the New Administrative Capital.
-  // A future city requires its own approved dataset; address text is not a city classifier.
-  if (filters.city && !DIRECTORY_CITIES.has(filters.city)) return [];
+function queryMatcher(filters) {
   const query = normalize(filters.q || '');
   const tokens = query.split(' ').filter(Boolean);
   const identity = /^(nc|alm)\s+(\d+)$/.exec(query);
   const identityId = identity ? identity[1].toUpperCase()+'-'+identity[2] : '';
   const intentIds = serviceIntentIds(query);
-  return places.filter(place => {
-    if (filters.city && (place.city || 'new-capital') !== filters.city) return false;
-    if (filters.zone && place.zone !== filters.zone) return false;
-    if (filters.kind && place.kind !== filters.kind) return false;
-    if (filters.sector && place.business_sector!==filters.sector)return false;
-    if (filters.purpose && placePurpose(place) !== filters.purpose) return false;
+  return place => {
     if (identityId) return exactIdentity(identityId,place);
     if (intentIds.has(place.id)) return true;
     if (!tokens.length) return true;
@@ -208,7 +200,39 @@ function matchingPlaces(places, filters = {}) {
       place.service_type, place.sector_search, ...searchAliases(place)
     ].join(' '));
     return tokens.every(token => searchText.includes(token));
+  };
+}
+function matchingPlaces(places, filters = {}) {
+  if (filters.city && !DIRECTORY_CITIES.has(filters.city)) return [];
+  const matchesQuery=queryMatcher(filters);
+  return places.filter(place => {
+    if (filters.city && (place.city || 'new-capital') !== filters.city) return false;
+    if (filters.zone && place.zone !== filters.zone) return false;
+    if (filters.kind && place.kind !== filters.kind) return false;
+    if (filters.sector && place.business_sector !== filters.sector) return false;
+    if (filters.purpose && placePurpose(place) !== filters.purpose) return false;
+    return matchesQuery(place);
   });
+}
+
+// Count all alternative facets in one pass, ignoring only the target facet.
+export function allFacetCounts(places, filters = {}) {
+  const fields=['zone','kind','purpose','sector'];
+  const counts=Object.fromEntries(fields.map(field=>[field,{'':0}]));
+  if(filters.city && !DIRECTORY_CITIES.has(filters.city))return counts;
+  const matchesQuery=queryMatcher(filters);
+  for(const place of places){
+    if(filters.city && (place.city||'new-capital')!==filters.city)continue;
+    const values={zone:place.zone,kind:place.kind,purpose:placePurpose(place),sector:place.business_sector};
+    const mismatches=fields.filter(field=>filters[field] && values[field]!==filters[field]);
+    if(mismatches.length>1||!matchesQuery(place))continue;
+    for(const field of mismatches.length?mismatches:fields){
+      const bucket=counts[field],key=values[field];
+      bucket['']++;
+      if(key)bucket[key]=(bucket[key]||0)+1;
+    }
+  }
+  return counts;
 }
 
 export function filterPlaces(places, filters = {}) {

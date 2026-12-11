@@ -1,5 +1,5 @@
 import {SECTORS,sectorLabel,enrichSectors} from './sector-model.mjs';
-import { canonicalizePlaces, directoryReturnUrl, facetCounts, filterPlaces, paginatePlaces, placePurpose, relaxationSuggestions, resolveCanonicalPlace, safeDirectoryReturnUrl, searchSuggestions, sourceStatusLabel, visitStatusLabel } from './catalog.mjs';
+import { canonicalizePlaces, directoryReturnUrl, allFacetCounts, filterPlaces, paginatePlaces, placePurpose, relaxationSuggestions, resolveCanonicalPlace, safeDirectoryReturnUrl, searchSuggestions, sourceStatusLabel, visitStatusLabel } from './catalog.mjs';
 import { projectDirectoryPlace, projectInstitutionalProfile, projectBuildingContext } from './experience-adapters.mjs';
 import { directoryCardFacts, renderInstitutionalPanels, renderBuildingContext } from './ui-components.mjs';
 import { GROUPS, groupResults } from './unified-search.mjs';
@@ -216,10 +216,9 @@ function renderActiveFilters(places, filters) {
 
 function renderFacets(places, filters) {
   if (!$('districtShortcuts')) return;
-  const zones = facetCounts(places, filters, 'zone');
-  const kinds = facetCounts(places, filters, 'kind');
-  if($('sector')){const counts=facetCounts(places,filters,'sector');for(const o of $('sector').options){if(!o.dataset.label)o.dataset.label=o.textContent;o.textContent=o.dataset.label+' ('+(counts[o.value]||0)+')';}}
-  const purposes = $('purpose') ? facetCounts(places, filters, 'purpose') : null;
+  const {zone:zones,kind:kinds,purpose:purposeCounts,sector:sectorCounts}=allFacetCounts(places,filters);
+  if($('sector')){const counts=sectorCounts;for(const o of $('sector').options){if(!o.dataset.label)o.dataset.label=o.textContent;o.textContent=o.dataset.label+' ('+(counts[o.value]||0)+')';}}
+  const purposes = $('purpose') ? purposeCounts : null;
 
   for (const [field, counts] of [['zone', zones], ['kind', kinds]]) {
     for (const option of $(field).options) {
@@ -321,12 +320,13 @@ function renderDirectory(places, { resetPage = false } = {}) {
   if(groups){
     groups.replaceChildren();
     const scoped=filters.kind?filterPlaces(places,{...filters,kind:'',sort:'none'}):results;
+    const kindCounts=new Map();for(const p of scoped)kindCounts.set(p.kind,(kindCounts.get(p.kind)||0)+1);
     for(const g of groupResults(scoped)){
       const spec=GROUPS.find(x=>x[0]===g.id);
       const holder=element('div','cg-result-group');
       holder.append(element('strong','',g.label+' · '+g.count));
       for(const kind of (spec?.[2]||[])){
-        const count=scoped.filter(p=>p.kind===kind).length;if(!count)continue;
+        const count=kindCounts.get(kind)||0;if(!count)continue;
         const button=element('button','',labelKind(kind)+' '+count);button.type='button';
         button.setAttribute('aria-pressed',String(filters.kind===kind));
         button.addEventListener('click',()=>{$('kind').value=kind;renderDirectory(places,{resetPage:true});});
