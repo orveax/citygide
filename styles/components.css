@@ -133,3 +133,25 @@ body[data-institution-type=government] .detail-heading,body[data-institution-typ
 .catalog-section .source-status--source,.catalog-section .visit-status--unknown{color:var(--status-unknown-fg);background:var(--status-unknown-bg)}
 .catalog-section .empty-state{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg)}
 @media(max-width:767px){.catalog-section .catalog-search{grid-template-columns:minmax(0,1fr)}.catalog-section .catalog-search>*{grid-column:1/-1;grid-row:auto}.catalog-section .catalog-grid .place-card__image{min-height:64px}.catalog-section .place-card__action{width:100%}}
+
+/* BR-08B.5: shared internal-page brand treatment; no relationship or route changes. */
+.cg-inner-identity{display:inline-grid;place-items:center;inline-size:56px;block-size:56px;margin-block-end:12px;background:var(--accent-soft);border:1px solid var(--line);border-radius:var(--radius-lg);vertical-align:middle;margin-inline-end:12px}
+.cg-inner-identity img,.detail-hero-art__glyph img{display:block;object-fit:contain;max-inline-size:100%}
+body:is([data-page=buildings],[data-page=services],[data-page=cities]) .page-intro{background:var(--canvas);border-block-end:1px solid var(--line)}
+body:is([data-page=buildings],[data-page=services],[data-page=cities]) .page-intro h1{color:var(--ink);line-height:1.45;overflow-wrap:anywhere}
+body[data-page=detail] .detail-heading{background:var(--surface);border-radius:var(--radius-lg)}
+body[data-page=detail] .detail-hero-art{background-color:var(--accent-soft);background-image:linear-gradient(rgb(255 240 234 / 88%),rgb(255 240 234 / 88%)),url('/assets/brand/patterns/urban-map-grid-pattern-light.svg');background-size:auto,192px 192px;border-radius:var(--radius-lg)}
+body[data-page=detail] .detail-hero-art__glyph{display:grid;place-items:center;min-block-size:88px}
+body[data-page=detail] :is(.content-card,.sidebar-card,.detail-visit-panel),:is(.cg-geo-profile,.cg-geo-inventory-group,.cg-building-edge,.cg-service-summary,.cg-service-journey>div,.city-discovery-card){border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);box-shadow:none;min-inline-size:0}
+:is(.cg-institution-panel,.cg-building-profile,.cg-geo-profile,.cg-service-summary) h3{color:var(--ink);line-height:1.5;overflow-wrap:anywhere}
+.cg-institution-facts div,.cg-geo-metrics>div{background:var(--canvas);padding:12px;border-radius:var(--radius-sm);min-inline-size:0}
+.cg-geo-metrics>div{border-block-start-color:var(--accent-action)}
+.cg-geo-metrics strong{font-family:var(--font-en);font-variant-numeric:tabular-nums}
+:is(.cg-geo-links a,.cg-institution-panel a,.cg-building-edge a,.cg-service-summary a,.city-discovery-main-link,.detail-quick-actions a){min-block-size:44px;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
+:is(.cg-geo-links a,.cg-institution-panel a,.cg-building-edge a,.cg-service-summary a,.city-discovery-main-link,.detail-quick-actions a):focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
+body[data-page=detail] .detail-quick-actions__primary{background:var(--accent-action);color:#fff;border-radius:var(--radius-md)}
+body[data-page=detail] .detail-quick-actions__primary:hover{background:var(--accent-action-hover);color:#fff}
+body[data-page=detail] .visit-status--walkin{color:var(--status-confirmed-fg);background:var(--status-confirmed-bg)}
+body[data-page=detail] .visit-status--appointment{color:var(--status-review-fg);background:var(--status-review-bg)}
+body[data-page=detail] .visit-status--unknown{color:var(--status-unknown-fg);background:var(--status-unknown-bg)}
+@media(max-width:767px){.cg-inner-identity{inline-size:44px;block-size:44px}.cg-inner-identity img{inline-size:28px;block-size:28px}.cg-institution-facts div,.cg-geo-metrics>div{padding:10px}.cg-service-journey,.cg-geo-inventory{grid-template-columns:minmax(0,1fr)}}

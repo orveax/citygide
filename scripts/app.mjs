@@ -497,7 +497,14 @@ function setupDetail(places, detailRecords = {}, registry = null) {
   setText('subtitle', (place.city==='new-alamein'?'العلمين الجديدة':'العاصمة الإدارية الجديدة')+' · '+labelZone(place.zone)+' · '+labelRole(place.role));
   const heroArt = $('detailHeroArt');
   if (heroArt) heroArt.dataset.kind = KINDS[place.kind] ? place.kind.toLowerCase() : 'other';
-  setText('detailHeroGlyph', KIND_GLYPHS[place.kind] || '⌖');
+  const heroGlyph=$('detailHeroGlyph');
+  if(heroGlyph){
+    const icon=document.createElement('img');
+    icon.src='/assets/brand/icons/'+(Object.hasOwn(CARD_ICON_NAMES,place.kind)?CARD_ICON_NAMES[place.kind]:'city')+'.svg';
+    icon.width=72;icon.height=72;icon.alt='';
+    heroGlyph.replaceChildren(icon);
+    heroGlyph.setAttribute('aria-hidden','true');
+  }
   setText('detailHeroKind', labelKind(place.kind));
   const serviceOnSite = place.service_availability === 'On-site Confirmed';
   const serviceElsewhere = place.service_availability === 'Other Location';
