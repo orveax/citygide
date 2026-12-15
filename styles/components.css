@@ -73,7 +73,7 @@
 .catalog-grid .cg-directory-card--government,.catalog-grid .cg-directory-card--finance{border-block-start-color:var(--navy)}
 .catalog-grid .cg-directory-card--building,.catalog-grid .cg-directory-card--district{border-block-start-color:#667080}
 .catalog-grid .cg-directory-card--service{border-block-start-color:var(--accent-action)}
-.catalog-grid .cg-directory-card .place-card__image{min-height:76px;height:auto;padding:12px;background:var(--canvas)}
+.catalog-grid .cg-directory-card .place-card__image{min-height:76px;height:auto;padding:0;background:var(--canvas)}
 .catalog-grid .cg-directory-card--government .place-card__image,.catalog-grid .cg-directory-card--finance .place-card__image{background:#e9eef4}
 .catalog-grid .cg-directory-card--corporate .place-card__image,.catalog-grid .cg-directory-card--service .place-card__image{background:#fff0ea}
 .catalog-grid .cg-directory-card .place-card__glyph{font-size:28px}
@@ -122,7 +122,7 @@ body[data-institution-type=government] .detail-heading,body[data-institution-typ
 .catalog-section .category-chip.is-active,.catalog-section .district-shortcuts__button.is-active,.catalog-section .active-filters__chip{background:var(--accent-soft);color:var(--accent-text);border-color:var(--accent-action)}
 .catalog-section :is(.district-shortcuts__button,.active-filters__chip,.active-filters__clear,.empty-state__recovery-button){min-height:44px}
 .catalog-section .catalog-grid .place-card{border-radius:var(--radius-lg);border-color:var(--line);box-shadow:none}
-.catalog-section .catalog-grid .place-card__image{background:var(--accent-soft);padding:12px;min-height:72px}
+
 .place-card__glyph img{display:block;width:32px;height:32px;object-fit:contain}
 .catalog-section .place-card__glyph{opacity:1}
 .catalog-section .place-card__english{font-family:var(--font-en);color:var(--text-secondary)}
@@ -132,7 +132,7 @@ body[data-institution-type=government] .detail-heading,body[data-institution-typ
 .catalog-section .source-status--research,.catalog-section .visit-status--appointment{color:var(--status-review-fg);background:var(--status-review-bg)}
 .catalog-section .source-status--source,.catalog-section .visit-status--unknown{color:var(--status-unknown-fg);background:var(--status-unknown-bg)}
 .catalog-section .empty-state{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg)}
-@media(max-width:767px){.catalog-section .catalog-search{grid-template-columns:minmax(0,1fr)}.catalog-section .catalog-search>*{grid-column:1/-1;grid-row:auto}.catalog-section .catalog-grid .place-card__image{min-height:64px}.catalog-section .place-card__action{width:100%}}
+@media(max-width:767px){.catalog-section .catalog-search{grid-template-columns:minmax(0,1fr)}.catalog-section .place-card__action{width:100%}}
 
 /* BR-08B.5: shared internal-page brand treatment; no relationship or route changes. */
 .cg-inner-identity{display:inline-grid;place-items:center;inline-size:56px;block-size:56px;margin-block-end:12px;background:var(--accent-soft);border:1px solid var(--line);border-radius:var(--radius-lg);vertical-align:middle;margin-inline-end:12px}
@@ -158,8 +158,6 @@ body[data-page=detail] .visit-status--unknown{color:var(--status-unknown-fg);bac
 
 /* BR-08B.6: supporting pages, existing tokens and assets, no new runtime dependencies. */
 body:is([data-page=about],[data-page=contact],[data-page=privacy],[data-page=terms]) :is(.story-hero,.page-intro){background:var(--canvas);color:var(--ink);border-block-end:1px solid var(--line)}
-body[data-page=about] .story-hero__image{background:var(--accent-soft);border-radius:var(--radius-lg);overflow:hidden}
-body[data-page=about] .story-hero__image img{object-fit:contain;width:100%;height:auto;max-height:420px}
 body[data-page=about] .story-hero__copy h1 em{color:var(--accent-text)}
 body:is([data-page=about],[data-page=contact]) :is(.value-card,.contact-main-card,.contact-information,.info-panel,.faq-list details){background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:none;min-inline-size:0}
 body:is([data-page=about],[data-page=contact]) .value-icon{display:inline-grid;place-items:center;background:var(--accent-soft);border-radius:var(--radius-md)}
@@ -179,4 +177,4 @@ body[data-page=contact] .email-link{overflow-wrap:anywhere;min-block-size:44px}
 .cg-not-found .empty-state{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg)}
 .cg-not-found .empty-state__icon{display:grid;place-items:center;background:var(--accent-soft)}
 .cg-not-found-actions{margin-block-start:24px}
-@media(max-width:767px){body:is([data-page=about],[data-page=contact],[data-page=privacy],[data-page=terms]) .cg-inner-identity{margin-block-end:8px}body[data-page=about] .story-hero__image img{max-height:240px}}
+@media(max-width:767px){body:is([data-page=about],[data-page=contact],[data-page=privacy],[data-page=terms]) .cg-inner-identity{margin-block-end:8px}}
