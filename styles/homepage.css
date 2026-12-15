@@ -13,22 +13,17 @@
 .cg-home-metrics>div{border-block-start:3px solid var(--accent);padding:16px 0;display:grid;gap:4px}
 .cg-home-metrics strong{font:700 clamp(28px,4vw,44px)/1.3 var(--font-en);color:var(--ink)}.cg-home-metrics span,.cg-home-note{color:var(--text-secondary);font-size:13px}
 .cg-home-cities,.cg-home-journeys{background:var(--canvas)}.cg-home-city-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.cg-home-city-grid article{background:var(--navy);color:white;padding:32px;border-radius:16px;min-width:0}
-.cg-home-city-grid article>span{font:600 12px var(--font-en);color:#f7ae98}.cg-home-city-grid h3{font-size:24px;line-height:1.5;margin:16px 0}.cg-home-city-grid p{font-size:14px;color:#e9ebf0}.cg-home-city-grid a{color:white}
+.cg-home-city-grid article{background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:var(--card-padding);border-radius:var(--radius-lg);min-width:0;overflow:hidden}
+.cg-home-city-grid article>span{font:600 12px var(--font-en);color:var(--accent-text)}.cg-home-city-grid h3{font-size:24px;line-height:1.5;margin:16px 0}.cg-home-city-grid p{font-size:14px;color:var(--text-secondary)}.cg-home-city-grid a{color:var(--accent-text)}
 .cg-home-experiences{grid-template-columns:repeat(3,minmax(0,1fr))}
-.cg-home-experience{display:grid;align-content:start;gap:8px;padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:16px;min-width:0}
+.cg-home-experience{display:grid;align-content:start;gap:var(--space-2);padding:var(--card-padding);background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);border-block-start:3px solid var(--accent);min-width:0}
 .cg-home-number{font:700 13px var(--font-en);color:var(--accent-text)}.cg-home-experience h3{font-size:20px;margin:0;line-height:1.5}.cg-home-experience p{font-size:14px;color:var(--text-secondary);margin:0}
 @media(max-width:1023px){.cg-home-hero-grid{gap:24px}.cg-home-experiences{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:767px){.cg-home-hero-grid,.cg-home-city-grid{grid-template-columns:1fr}.cg-home-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cg-home-experiences{grid-template-columns:1fr}.cg-home-experience,.cg-home-city-grid article{padding:20px}.cg-home-actions{gap:12px}.cg-home-hero p{font-size:14px}}
+@media(max-width:767px){.cg-home-hero-grid,.cg-home-city-grid{grid-template-columns:1fr}.cg-home-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cg-home-experiences{grid-template-columns:1fr}.cg-home-actions{gap:12px}.cg-home-hero p{font-size:14px}}
 
 /* BR-08B.3: original city artwork and light discovery cards. */
-.cg-home-city-grid article{background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:24px;overflow:hidden}
-.cg-home-city-grid article>span{color:var(--accent-text)}
-.cg-home-city-grid p{color:var(--text-secondary)}
-.cg-home-city-grid a{color:var(--accent-text)}
 .cg-city-skyline{display:block;width:100%;height:auto;background:var(--accent-soft);border-radius:var(--radius-md);margin-block-end:20px}
-.cg-home-experience{border-radius:var(--radius-lg);border-block-start:3px solid var(--accent)}
-@media(max-width:767px){.cg-home-hero{padding-block:24px}.cg-home-art{padding:12px}.cg-home-art figcaption{font-size:11px}.cg-home-city-grid article{padding:16px}}
+@media(max-width:767px){.cg-home-hero{padding-block:24px}.cg-home-art{padding:12px}.cg-home-art figcaption{font-size:11px}}
 
 /* BR-08B.3.4: original V1.1 icons and BR07E decorative pattern. */
 .cg-home-icon{display:grid;place-items:center;width:44px;height:44px;background:var(--accent-soft);border-radius:var(--radius-md)}

@@ -80,9 +80,9 @@
 
 .cg-directory-facts .cg-facts{grid-template-columns:1fr}.cg-directory-facts dd{font-size:14px}
 .catalog-grid .cg-directory-card .place-card__action{min-height:44px}
-.catalog-grid.is-list .cg-directory-card,.catalog-grid.is-sparse .cg-directory-card{display:grid;grid-template-columns:minmax(96px,1fr) minmax(0,4fr)}
-.catalog-grid.is-list .cg-directory-card .place-card__image,.catalog-grid.is-sparse .cg-directory-card .place-card__image{min-height:100%;height:auto}
-@media(max-width:767px){.catalog-grid.is-list .cg-directory-card,.catalog-grid.is-sparse .cg-directory-card{grid-template-columns:1fr}.catalog-grid .cg-directory-card .place-card__image{min-height:64px}.catalog-grid.is-list .cg-directory-card .place-card__image,.catalog-grid.is-sparse .cg-directory-card .place-card__image{min-height:64px}}
+.catalog-grid.is-list .cg-directory-card,.catalog-grid.is-sparse .cg-directory-card{display:flex;flex-direction:column;max-width:100%}
+@media(min-width:900px){.catalog-grid.is-list .cg-directory-card,.catalog-grid.is-sparse .cg-directory-card{display:grid;grid-template-columns:minmax(112px,20%) minmax(0,1fr)}.catalog-grid.is-list .cg-directory-card .place-card__image,.catalog-grid.is-sparse .cg-directory-card .place-card__image{height:100%;min-height:190px}}
+@media(max-width:767px){.catalog-grid .cg-directory-card .place-card__image{min-height:64px}}
 
 /* CG-UX-17: live institutional profile panels */
 #institutionalProfile[hidden],#institutionalTab[hidden]{display:none!important}
@@ -132,7 +132,7 @@ body[data-institution-type=government] .detail-heading,body[data-institution-typ
 .catalog-section .source-status--research,.catalog-section .visit-status--appointment{color:var(--status-review-fg);background:var(--status-review-bg)}
 .catalog-section .source-status--source,.catalog-section .visit-status--unknown{color:var(--status-unknown-fg);background:var(--status-unknown-bg)}
 .catalog-section .empty-state{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg)}
-@media(max-width:767px){.catalog-section .catalog-search{grid-template-columns:minmax(0,1fr)}.catalog-section .place-card__action{width:100%}}
+@media(max-width:767px){.catalog-section .place-card__action{width:100%}}
 
 /* BR-08B.5: shared internal-page brand treatment; no relationship or route changes. */
 .cg-inner-identity{display:inline-grid;place-items:center;inline-size:56px;block-size:56px;margin-block-end:12px;background:var(--accent-soft);border:1px solid var(--line);border-radius:var(--radius-lg);vertical-align:middle;margin-inline-end:12px}
@@ -154,7 +154,7 @@ body[data-page=detail] .detail-quick-actions__primary:hover{background:var(--acc
 body[data-page=detail] .visit-status--walkin{color:var(--status-confirmed-fg);background:var(--status-confirmed-bg)}
 body[data-page=detail] .visit-status--appointment{color:var(--status-review-fg);background:var(--status-review-bg)}
 body[data-page=detail] .visit-status--unknown{color:var(--status-unknown-fg);background:var(--status-unknown-bg)}
-@media(max-width:767px){.cg-inner-identity{inline-size:44px;block-size:44px}.cg-inner-identity img{inline-size:28px;block-size:28px}.cg-service-journey,.cg-geo-inventory{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:767px){.cg-inner-identity{inline-size:44px;block-size:44px}.cg-inner-identity img{inline-size:28px;block-size:28px}}
 
 /* BR-08B.6: supporting pages, existing tokens and assets, no new runtime dependencies. */
 body:is([data-page=about],[data-page=contact],[data-page=privacy],[data-page=terms]) :is(.story-hero,.page-intro){background:var(--canvas);color:var(--ink);border-block-end:1px solid var(--line)}
