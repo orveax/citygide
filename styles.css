@@ -52,12 +52,15 @@
   --space-12: 48px;
   --layout-max: 1240px;
   --layout-gutter: clamp(16px, 3vw, 32px);
-  --section-space: clamp(40px, 5vw, 72px);
+  --section-space: clamp(40px, 5vw, 64px);
   --layout-gap: clamp(16px, 2vw, 24px);
   --card-padding: clamp(16px, 2vw, 24px);
+  --heading-display: clamp(32px, 4.5vw, 56px);
   --heading-page: clamp(28px, 3.5vw, 44px);
-  --heading-section: clamp(22px, 2.5vw, 34px);
-  --heading-card: clamp(16px, 1.5vw, 19px);
+  --heading-section: clamp(22px, 2.5vw, 32px);
+  --heading-card: clamp(16px, 1.5vw, 20px);
+  --body-size: clamp(14px, 1.25vw, 16px);
+  --metadata-size: clamp(12px, 1vw, 13px);
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -68,7 +71,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--white); color: var(--ink); font: 400 14px/1.9 var(--font-ar); -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--white); color: var(--ink); font: 400 var(--body-size)/1.85 var(--font-ar); -webkit-font-smoothing: antialiased; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
