@@ -104,6 +104,7 @@ exploreDetail = exploreDetail.replace('<body data-page="detail">', '<body data-c
   .replace('✓ بيانات منشورة بعد مراجعة', '⚠ حالة التحقق تظهر عند تحميل السجل');
 writeFileSync(join(dist, 'explore-place.html'), exploreDetail);
 cpSync(join(root, 'scripts/app.mjs'), join(dist, 'scripts/app.mjs'));
+cpSync(join(root, 'scripts/homepage.mjs'), join(dist, 'scripts/homepage.mjs'));
 cpSync(join(root, 'scripts/alamein.mjs'), join(dist, 'scripts/alamein.mjs'));
 for(const name of ['alamein-01.json','alamein-02.json']){
  const rows=JSON.parse(readFileSync(join(root,'data',name),'utf8')).filter(p=>publicAlmIds.has(p.id));
@@ -198,7 +199,7 @@ const searchReport=applySearchPlan(dist,searchPlan);
 console.log('CG-PUBLISH-05 canonical/indexing gate:',searchReport.status, 'approved:',searchReport.approved_count);
 
 // Render the safety notice in the initial HTML, not after catalogue requests.
-for (const name of ['index.html','directory.html','explore.html','explore-place.html']) {
+for (const name of ['directory.html','explore.html','explore-place.html']) {
   const file=join(dist,name);const html=readFileSync(file,'utf8');
   if(html.includes('data-catalog="exploration"')&&!html.includes('class="exploration-banner"')) {
     writeFileSync(file,html.replace(/<main\b[^>]*>/, match=>match+"<aside class=\"exploration-banner\" role=\"note\"><div class=\"container exploration-banner__inner\"><strong>تجربة الدليل الموسّع</strong><p>النتائج تشمل سجلات منشورة وسجلات بحثية غير معتمدة. تحقّق من حالة كل جهة ومصدرها، ولا تتحرك إلى مقر غير مؤكد.</p><a href=\"approved.html\">عرض الجهات المعتمدة فقط ←</a></div></aside>"));
