@@ -161,6 +161,7 @@ for(const page of ['index.html','directory.html','explore.html','approved.html',
  if(page==='directory.html'||page==='explore.html'){
   assembled=assembled.replace('<link rel="stylesheet" href="styles.css">','<link rel="stylesheet" href="styles/catalogue.bundle.css">').replace('<link rel="stylesheet" href="styles/components.css"><link rel="stylesheet" href="styles/shell.css">','');
  }
+ if(page==='404.html') assembled=assembled.replace(/\b(href|src)="((?![a-z][a-z0-9+.-]*:|\/|#)[^"]+)"/gi,(_,attr,url)=>attr+'="/'+url+'"');
  writeFileSync(file,assembled);
 }
 const launchReport=launchReadiness(exploration,evidenceDetails,alameinRecords);

@@ -155,3 +155,28 @@ body[data-page=detail] .visit-status--walkin{color:var(--status-confirmed-fg);ba
 body[data-page=detail] .visit-status--appointment{color:var(--status-review-fg);background:var(--status-review-bg)}
 body[data-page=detail] .visit-status--unknown{color:var(--status-unknown-fg);background:var(--status-unknown-bg)}
 @media(max-width:767px){.cg-inner-identity{inline-size:44px;block-size:44px}.cg-inner-identity img{inline-size:28px;block-size:28px}.cg-institution-facts div,.cg-geo-metrics>div{padding:10px}.cg-service-journey,.cg-geo-inventory{grid-template-columns:minmax(0,1fr)}}
+
+/* BR-08B.6: supporting pages, existing tokens and assets, no new runtime dependencies. */
+body:is([data-page=about],[data-page=contact],[data-page=privacy],[data-page=terms]) :is(.story-hero,.page-intro){background:var(--canvas);color:var(--ink);border-block-end:1px solid var(--line)}
+body[data-page=about] .story-hero__image{background:var(--accent-soft);border-radius:var(--radius-lg);overflow:hidden}
+body[data-page=about] .story-hero__image img{object-fit:contain;width:100%;height:auto;max-height:420px}
+body[data-page=about] .story-hero__copy h1 em{color:var(--accent-text)}
+body:is([data-page=about],[data-page=contact]) :is(.value-card,.contact-main-card,.contact-information,.info-panel,.faq-list details){background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:none;min-inline-size:0}
+body:is([data-page=about],[data-page=contact]) .value-icon{display:inline-grid;place-items:center;background:var(--accent-soft);border-radius:var(--radius-md)}
+body:is([data-page=about],[data-page=contact]) .value-icon img{display:block;object-fit:contain;max-inline-size:100%}
+body[data-page=about] .process-list li>span{background:var(--accent-soft);color:var(--accent-text);font-variant-numeric:tabular-nums}
+body[data-page=about] .closing-panel{background:var(--navy);border-radius:var(--radius-lg);color:#fff}
+body[data-page=about] .closing-panel :is(h2,p,.section-kicker){color:#fff}
+body:is([data-page=privacy],[data-page=terms]) :is(.legal-aside,.legal-copy){background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);min-inline-size:0}
+body:is([data-page=privacy],[data-page=terms]) .legal-copy{overflow-wrap:anywhere}
+body:is([data-page=privacy],[data-page=terms]) .legal-callout{background:var(--accent-soft);border-inline-start:3px solid var(--accent-action);border-radius:var(--radius-md);color:var(--ink)}
+body:is([data-page=privacy],[data-page=terms]) .legal-aside a{display:flex;align-items:center;min-block-size:44px;color:var(--accent-text)}
+body:is([data-page=about],[data-page=contact],[data-page=privacy],[data-page=terms],[data-page=not-found]) :is(main a,main summary):focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
+body:is([data-page=about],[data-page=contact],[data-page=not-found]) main .header-action{background:var(--accent-action);color:#fff;min-block-size:44px}
+body:is([data-page=about],[data-page=contact],[data-page=not-found]) main .header-action:hover{background:var(--accent-action-hover);color:#fff}
+body[data-page=contact] .email-link{overflow-wrap:anywhere;min-block-size:44px}
+.cg-not-found{min-height:65vh;display:grid;align-items:center;background:var(--canvas)}
+.cg-not-found .empty-state{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg)}
+.cg-not-found .empty-state__icon{display:grid;place-items:center;background:var(--accent-soft)}
+.cg-not-found-actions{margin-block-start:24px}
+@media(max-width:767px){body:is([data-page=about],[data-page=contact],[data-page=privacy],[data-page=terms]) .cg-inner-identity{margin-block-end:8px}body[data-page=about] .story-hero__image img{max-height:240px}}
